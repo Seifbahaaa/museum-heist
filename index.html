@@ -53,6 +53,12 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px}
   <p id="wErr" class="err"></p>
   <button id="wGo" data-t="cont"></button>
 </div>
+<div id="cfgModal" class="card modal" hidden role="dialog" aria-modal="true">
+  <div class="h" data-t="gameSettings" style="font-size:34px"></div>
+  <p id="cfgNote" style="margin:0;font-weight:700;color:#4a3f63;font-size:14px"></p>
+  <div id="cfgGrid" class="grid"></div>
+  <button id="cfgDone" data-t="close"></button>
+</div>
 <div id="prefs" class="card modal" hidden role="dialog" aria-modal="true">
   <div class="h" data-t="prefs"></div>
   <label><span data-t="lang"></span><div class="seg"><button data-lang="ar">العربية</button><button data-lang="en">English</button></div></label>
@@ -83,6 +89,9 @@ html[dir=ltr] #panel{right:auto;left:12px}
 #plist li em{font-style:normal;font-size:12px;background:var(--y);border:2px solid var(--ink);border-radius:8px;padding:0 6px}
 #waitMsg{font-weight:700;font-size:14px;color:#4a3f63;margin:0}
 #bStart{background:var(--r);color:#fff;font-size:18px}
+#cfgBox{display:flex;flex-direction:column;gap:4px}
+.cfgBtn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--y)!important}
+#cfgSum{margin:0;font-size:13px;font-weight:800;color:#4a3f63;text-align:center}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px}
 .grid label{font-size:13px}
 .grid select{min-height:40px;padding:4px 8px;font-size:15px}
@@ -92,7 +101,7 @@ details ul{margin:6px 0 0;padding-inline-start:20px;font-size:14px;font-weight:6
 details li{margin-bottom:4px}
 .keys{font-size:13px;color:#4a3f63;font-weight:700}
 #panel.min #pBody{display:none}
-@media(max-width:600px){#panel{max-height:60dvh}#title{font-size:28px}}
+@media(max-width:600px){#panel{max-height:calc(100dvh - 150px)}#title{font-size:28px}#pBody .sub{display:none}}
 </style>
 <div id="panel" class="card" hidden>
   <div class="ph"><div class="h" id="title"><span data-t="t1"></span> <b data-t="t2"></b></div>
@@ -108,14 +117,14 @@ details li{margin-bottom:4px}
       <div class="codeBox"><span data-t="roomCode"></span><b id="codeV" dir="ltr"></b></div>
       <div class="row"><button id="bCopy" class="alt" data-t="copyLink" style="flex:1"></button><button id="bLeave" class="alt" data-t="leave"></button></div>
     </div>
-    <div id="net"></div>
-    <ul id="plist"></ul>
     <p id="waitMsg"></p>
     <div id="hostCtl" hidden>
       <label for="gSel"><span data-t="whoGuard"></span><select id="gSel"></select></label>
+      <button id="bStart" data-t="start"></button>
     </div>
-    <details id="cfgBox" open><summary data-t="gameSettings"></summary><div id="cfgGrid" class="grid"></div></details>
-    <button id="bStart" data-t="start" hidden></button>
+    <div id="cfgBox"><button id="bCfg" class="alt cfgBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-t="gameSettings"></span></button><p id="cfgSum"></p></div>
+    <div id="net"></div>
+    <ul id="plist"></ul>
     <button id="bSolo" class="alt" data-t="solo"></button>
     <details><summary data-t="howTo"></summary><ul id="howList"></ul><p class="keys" data-t="keys"></p></details>
   </div>
@@ -207,7 +216,7 @@ ar:{t1:'سرقة',t2:'المتحف',tagline:'حرامية متنكرين في ز
  netIdle:'اعمل أوضة وابعت الكود لصحابك، أو ادخل بكود صاحبك. مش محتاجين أي حساب.',netConn:'بيوصل…',netHub:'انت الهوست. ابعت الكود أو اللينك لصحابك، وخليك فاتح الصفحة طول اللعب.',netIn:'دخلت الأوضة.',
  errLib:'ماقدرتش أحمّل مكتبة الاتصال. اتأكد من النت وافتح الصفحة تاني.',errCode:'الكود ده مش موجود أو الأوضة اتقفلت.',errBrowser:'المتصفح ده مش بيدعم اللعب الجماعي (WebRTC).',errNet:'مشكلة في الوصول لسيرفر الاتصال. جرّب تاني.',errGen:'حصل خطأ في الاتصال. جرّب تاني.',errTimeout:'ماقدرتش أوصل للأوضة. اتأكد من الكود.',errFull:'الأوضة مليانة (٨ لاعيبة).',errHostLeft:'الهوست قفل الأوضة أو النت فصل.',
  typeCode:'اكتب كود الأوضة',copied:'اتنسخ! ابعته لصحابك',you:' (انت)',host:'الهوست',inRound:'في جولة',needMore:'محتاجين لاعب تاني على الأقل.',youHost:'انت الهوست — ظبط الإعدادات وابدأ.',waitHost:n=>`مستنيين ${n} يبدأ الجولة.`,nonHostCfg:'الهوست هو اللي بيظبط إعدادات اللعبة.',
- whoGuard:'مين الأمن؟',random:'عشوائي',gameSettings:'إعدادات اللعبة',sDur:'مدة الجولة',min:n=>`${ar(n)} دقايق`,sNeed:'لوح عشان الحرامية يكسبوا',auto:'تلقائي',sStrikes:'غلطات الأمن المسموحة',sSteal:'سرعة السرقة',fast:'سريعة',normal:'عادي',slow:'بطيئة',sCap:'سعة الشنطة',sNpc:'عدد الزوار',few:'قليل',many:'كتير',sJail:'فك السجن',on:'مسموح',off:'ممنوع',sTags:'أسامي الحرامية لبعض',show:'تظهر',hide:'تختفي',botDiff:'الأمن الآلي (لوحدك)',easy:'سهل',hard:'صعب',
+ whoGuard:'مين الأمن؟',random:'عشوائي',gameSettings:'إعدادات اللعبة',sDur:'مدة الجولة',min:n=>`${ar(n)} دقايق`,sNeed:'لوح عشان الحرامية يكسبوا',auto:'تلقائي',sStrikes:'غلطات الأمن المسموحة',sSteal:'سرعة السرقة',fast:'سريعة',normal:'عادي',slow:'بطيئة',sCap:'سعة الشنطة',sNpc:'عدد الزوار',few:'قليل',many:'كتير',sJail:'فك السجن',on:'مسموح',off:'ممنوع',sTags:'أسامي الحرامية لبعض',show:'تظهر',hide:'تختفي',botDiff:'الأمن الآلي (لوحدك)',cfgNoteHost:'الإعدادات دي هتتطبق على الجولة الجاية في أوضتك.',cfgNoteSolo:'الإعدادات دي بتتطبق على الأوضة اللي هتعملها وعلى اللعب لوحدك.',sumMin:n=>`${ar(n)} دقايق`,sumNeed:'اللوح',sumMist:'الغلطات',waitP2:'زرار البدء هيشتغل لما صاحبك يدخل.',easy:'سهل',hard:'صعب',
  start:'ابدأ الجولة',solo:'جرّب لوحدك ضد أمن آلي',howTo:'ازاي تلعب',
  how:['واحد بيبقى الأمن، والباقي حرامية شكلهم زي زوار المتحف بالظبط.','الحرامية: اسرقوا اللوح اللي برواز دهبي (دوس E مطوّل) وودّوها للعربية في أي جراج.','الجري والسرقة بيبيّنوا عليكم. اتفرجوا على اللوح واقعدوا على الكنب زي الزوار.','اللي يتقبض عليه يتحبس في الاستقبال، وزميله يقدر يفتحله السجن.','الأمن: اقبض بـ E. لو غلطت في زوار أبرياء كتير الحرامية يكسبوا. بتكسب لو الوقت خلص أو كل الحرامية اتحبسوا.'],
  keys:'الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا',hint:'WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا',
@@ -225,7 +234,7 @@ en:{t1:'Museum',t2:'Heist',tagline:'Thieves disguised as visitors… and one gua
  netIdle:"Create a room and send the code to your friends, or join with a friend's code. No account needed.",netConn:'Connecting…',netHub:"You're the host. Send the code or link to your friends, and keep this page open while you play.",netIn:'You joined the room.',
  errLib:"Couldn't load the connection library. Check your internet and reload.",errCode:"That code doesn't exist or the room was closed.",errBrowser:"This browser doesn't support multiplayer (WebRTC).",errNet:"Couldn't reach the connection server. Try again.",errGen:'Connection error. Try again.',errTimeout:"Couldn't reach the room. Check the code.",errFull:'The room is full (8 players).',errHostLeft:'The host closed the room or the connection dropped.',
  typeCode:'Enter a room code',copied:'Copied! Send it to your friends',you:' (you)',host:'Host',inRound:'In a round',needMore:'You need at least one more player.',youHost:"You're the host — set up the game and start.",waitHost:n=>`Waiting for ${n} to start the round.`,nonHostCfg:'The host sets the game settings.',
- whoGuard:'Who is the guard?',random:'Random',gameSettings:'Game settings',sDur:'Round time',min:n=>`${n} min`,sNeed:'Paintings to win',auto:'Auto',sStrikes:'Guard mistakes allowed',sSteal:'Steal speed',fast:'Fast',normal:'Normal',slow:'Slow',sCap:'Bag size',sNpc:'Visitors',few:'Few',many:'Lots',sJail:'Jailbreaks',on:'On',off:'Off',sTags:'Thieves see teammate names',show:'Show',hide:'Hide',botDiff:'Bot guard (solo)',easy:'Easy',hard:'Hard',
+ whoGuard:'Who is the guard?',random:'Random',gameSettings:'Game settings',sDur:'Round time',min:n=>`${n} min`,sNeed:'Paintings to win',auto:'Auto',sStrikes:'Guard mistakes allowed',sSteal:'Steal speed',fast:'Fast',normal:'Normal',slow:'Slow',sCap:'Bag size',sNpc:'Visitors',few:'Few',many:'Lots',sJail:'Jailbreaks',on:'On',off:'Off',sTags:'Thieves see teammate names',show:'Show',hide:'Hide',botDiff:'Bot guard (solo)',cfgNoteHost:'These settings apply to the next round in your room.',cfgNoteSolo:'These settings apply to the room you create and to solo practice.',sumMin:n=>`${n} min`,sumNeed:'Paintings',sumMist:'Mistakes',waitP2:'The start button turns on when a friend joins.',easy:'Easy',hard:'Hard',
  start:'Start round',solo:'Practice solo vs. a bot guard',howTo:'How to play',
  how:['One player is the guard; everyone else is a thief who looks exactly like the museum visitors.','Thieves: steal the gold-framed paintings (hold E) and carry them to the van in either garage.','Running and stealing give you away. Look at paintings and sit on benches like a visitor.','Caught thieves go to jail in the lobby, and a teammate can break them out.','Guard: arrest with E. Too many innocent arrests and the thieves win. You win if time runs out or every thief is in jail.'],
  keys:'Computer: WASD move · Shift run · E interact · drag the mouse to look · ← → arrows turn the camera',hint:'WASD move · Shift run · E interact · drag to look',
@@ -568,7 +577,7 @@ const ring=new THREE.Mesh(new THREE.RingGeometry(0.6,0.82,32).rotateX(-PI/2),new
 const keys={};let actHeld=false,actPressed=false,runKey=false,runTog=false;
 const inp={ix:0,iy:0,mag:0,run:false};
 const typing=e=>e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
-const modalOpen=()=>!$('welcome').hidden||!$('prefs').hidden;
+const modalOpen=()=>!$('welcome').hidden||!$('prefs').hidden||!$('cfgModal').hidden;
 addEventListener('keydown',e=>{if(typing(e)||modalOpen())return;keys[e.code]=true;if(e.code==='KeyE'){if(!e.repeat)actPressed=true;actHeld=true}if(e.key==='Shift')runKey=true;if(/^(Arrow|Space)/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')actHeld=false;if(e.key==='Shift')runKey=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false;runKey=false});
@@ -600,7 +609,8 @@ const OPTS={dur:{k:'sDur',v:[180,240,300,420,600],l:v=>t('min',v/60),d:300},need
 const cfgSel={};for(const k in OPTS){const v=LS.cfg&&LS.cfg[k];cfgSel[k]=OPTS[k].v.includes(v)?v:OPTS[k].d}
 function buildCfg(){const g=$('cfgGrid');g.textContent='';for(const k in OPTS){const o=OPTS[k];const lb=document.createElement('label');lb.htmlFor='cfg_'+k;const sp=document.createElement('span');sp.textContent=t(o.k);const s=document.createElement('select');s.id='cfg_'+k;
   o.v.forEach(v=>{const op=document.createElement('option');op.value=String(v);op.textContent=o.l(v);s.append(op)});s.value=String(cfgSel[k]);
-  s.addEventListener('change',()=>{cfgSel[k]=typeof o.d==='number'?+s.value:s.value;LS.cfg=cfgSel;saveLS()});lb.append(sp,s);g.append(lb)}}
+  s.addEventListener('change',()=>{cfgSel[k]=typeof o.d==='number'?+s.value:s.value;LS.cfg=cfgSel;saveLS();cfgSummary()});lb.append(sp,s);g.append(lb)}}
+function cfgSummary(){$('cfgSum').textContent=[t('sumMin',cfgSel.dur/60),t('sumNeed')+': '+(cfgSel.need?num(cfgSel.need):t('auto')),t('sumMist')+': '+num(cfgSel.st),t('sNpc')+': '+OPTS.npc.l(cfgSel.npc)].join(' · ')}
 const STEAL={f:1.5,n:2.6,s:4},BOT={e:{see:8,ch:2.8,lost:2.5},n:{see:11,ch:3.25,lost:3.5},h:{see:14,ch:3.6,lost:5}};
 function makeCfg(nT,solo){return{dur:cfgSel.dur,need:cfgSel.need||(solo?3:clamp(2+nT,3,7)),st:cfgSel.st,steal:STEAL[cfgSel.steal]||2.6,cap:cfgSel.cap,npc:NPCC[cfgSel.npc]||22,jb:cfgSel.jb?1:0,tags:cfgSel.tags?1:0,bot:cfgSel.bot}}
 function cleanCfg(c){c=c||{};return{dur:clamp(+c.dur||300,60,900),need:clamp(+c.need||3,1,12),st:clamp(+c.st||3,1,9),steal:clamp(+c.steal||2.6,0.5,8),cap:clamp(+c.cap||3,1,3),npc:clamp(+c.npc||22,6,NPCMAX),jb:c.jb?1:0,tags:c.tags?1:0,bot:BOT[c.bot]?c.bot:'n'}}
@@ -687,11 +697,11 @@ function refreshPanel(force){
   const ul=$('plist');ul.textContent='';
   ps.forEach((p,i)=>{const li=document.createElement('li');const dot=document.createElement('i');dot.style.background=['#ef4b5f','#2fc1c7','#ffd23f','#8a4fd8','#8fd14f','#ff9f3f','#ff8fb1','#4f8ef7'][i%8];const sp=document.createElement('span');sp.textContent=cleanName(p.presence.n)+(p.sameTab?t('you'):'');li.append(dot,sp);if(p.peer===hostPeer){const em=document.createElement('em');em.textContent=t('host');li.append(em)}if(p.presence.rd){const em=document.createElement('em');em.textContent=t('inRound');li.append(em)}ul.append(li)});
   const host=isHost(),inRoom=!!NET.peer&&netState==='ok';
-  $('hostCtl').hidden=$('bStart').hidden=!(host&&ps.length>=2);
-  $('cfgBox').hidden=inRoom&&!host;
+  $('hostCtl').hidden=!(host&&inRoom);$('bStart').disabled=ps.length<2;
+  $('cfgBox').hidden=inRoom&&!host;cfgSummary();
   const w=$('waitMsg');
   if(!inRoom)w.textContent='';
-  else if(ps.length<2)w.textContent=t('needMore');
+  else if(ps.length<2)w.textContent=t('needMore')+' '+t('waitP2');
   else if(host)w.textContent=t('youHost');
   else{const hp=ps.find(p=>p.peer===hostPeer);w.textContent=t('waitHost',hp?cleanName(hp.presence.n):t('host'))+' '+t('nonHostCfg')}
   if(host){const sel=$('gSel'),v=sel.value;sel.textContent='';const o=document.createElement('option');o.value='rnd';o.textContent=t('random');sel.append(o);ps.forEach(p=>{const op=document.createElement('option');op.value=p.peer;op.textContent=cleanName(p.presence.n)+(p.sameTab?t('you'):'');sel.append(op)});sel.value=[...sel.options].some(x=>x.value===v)?v:'rnd'}
@@ -1003,9 +1013,12 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',(
 $('bLang').addEventListener('click',()=>setLang(lang==='ar'?'en':'ar'));
 function openPrefs(){buildPrefs();$('prefs').hidden=false;$('veil').hidden=false;$('prefsDone').focus()}
 function closePrefs(){$('prefs').hidden=true;$('veil').hidden=!!$('welcome').hidden;ui()}
+function openCfg(){$('cfgNote').textContent=t(NET.peer?'cfgNoteHost':'cfgNoteSolo');$('cfgModal').hidden=false;$('veil').hidden=false;$('cfgDone').focus()}
+function closeCfg(){$('cfgModal').hidden=true;$('veil').hidden=!!$('welcome').hidden;cfgSummary()}
+$('bCfg').addEventListener('click',openCfg);$('cfgDone').addEventListener('click',closeCfg);
 $('bPrefs').addEventListener('click',openPrefs);$('bPrefs2').addEventListener('click',openPrefs);$('prefsDone').addEventListener('click',closePrefs);
-$('veil').addEventListener('click',()=>{if(!$('prefs').hidden)closePrefs()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('prefs').hidden)closePrefs()});
+$('veil').addEventListener('click',()=>{if(!$('prefs').hidden)closePrefs();if(!$('cfgModal').hidden)closeCfg()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('prefs').hidden)closePrefs();if(!$('cfgModal').hidden)closeCfg()}});
 $('sens').addEventListener('input',e=>{prefs.sens=clamp(+e.target.value||1,0.4,2.2);LS.sens=prefs.sens;saveLS()});
 $('gfx').addEventListener('change',e=>{prefs.gfx=e.target.value==='l'?'l':'h';LS.gfx=prefs.gfx;saveLS();renderer.setPixelRatio(PR());resize();
   const all=[me.ch,bot.ch,...npcs.map(n=>n.ch),...[...remotes.values()].map(r=>r.ch)];all.forEach(c=>{if(c)setOutline(c)})});
