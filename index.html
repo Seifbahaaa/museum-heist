@@ -126,7 +126,7 @@ details li{margin-bottom:4px}
     <div id="net"></div>
     <ul id="plist"></ul>
     <button id="bSolo" class="alt" data-t="solo"></button>
-    <details><summary data-t="howTo"></summary><ul id="howList"></ul><p class="keys" data-t="keys"></p></details>
+    <details><summary data-t="howTo"></summary><ul id="howList"></ul><p class="keys" data-t="joyTip"></p><p class="keys" data-t="keys"></p></details>
   </div>
 </div>
 
@@ -168,6 +168,9 @@ details li{margin-bottom:4px}
 #eWhy{margin:0;font-weight:800;font-size:18px}
 #eStats{margin:0;font-weight:700;color:#4a3f63}
 #joy{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(28,21,48,.55);pointer-events:none;z-index:6}
+#joy::after{content:'';position:absolute;inset:-26px;border-radius:50%;border:3px dashed rgba(239,75,95,.6);pointer-events:none}
+#joy.run #knob{background:var(--r)}
+#joy.run::after{border-style:solid;border-color:var(--r)}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
 #bAct{position:fixed;right:20px;bottom:max(26px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;font-size:14px;padding:4px;line-height:1.15;z-index:6}
 #bRun{position:fixed;right:124px;bottom:max(32px,env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;background:#fff;font-size:14px;padding:0;z-index:6}
@@ -219,7 +222,7 @@ ar:{t1:'سرقة',t2:'المتحف',tagline:'حرامية متنكرين في ز
  whoGuard:'مين الأمن؟',random:'عشوائي',gameSettings:'إعدادات اللعبة',sDur:'مدة الجولة',min:n=>`${ar(n)} دقايق`,sNeed:'لوح عشان الحرامية يكسبوا',auto:'تلقائي',sStrikes:'غلطات الأمن المسموحة',sSteal:'سرعة السرقة',fast:'سريعة',normal:'عادي',slow:'بطيئة',sCap:'سعة الشنطة',sNpc:'عدد الزوار',few:'قليل',many:'كتير',sJail:'فك السجن',on:'مسموح',off:'ممنوع',sTags:'أسامي الحرامية لبعض',show:'تظهر',hide:'تختفي',botDiff:'الأمن الآلي (لوحدك)',cfgNoteHost:'الإعدادات دي هتتطبق على الجولة الجاية في أوضتك.',cfgNoteSolo:'الإعدادات دي بتتطبق على الأوضة اللي هتعملها وعلى اللعب لوحدك.',sumMin:n=>`${ar(n)} دقايق`,sumNeed:'اللوح',sumMist:'الغلطات',waitP2:'زرار البدء هيشتغل لما صاحبك يدخل.',easy:'سهل',hard:'صعب',
  start:'ابدأ الجولة',solo:'جرّب لوحدك ضد أمن آلي',howTo:'ازاي تلعب',
  how:['واحد بيبقى الأمن، والباقي حرامية شكلهم زي زوار المتحف بالظبط.','الحرامية: اسرقوا اللوح اللي برواز دهبي (دوس E مطوّل) وودّوها للعربية في أي جراج.','الجري والسرقة بيبيّنوا عليكم. اتفرجوا على اللوح واقعدوا على الكنب زي الزوار.','اللي يتقبض عليه يتحبس في الاستقبال، وزميله يقدر يفتحله السجن.','الأمن: اقبض بـ E. لو غلطت في زوار أبرياء كتير الحرامية يكسبوا. بتكسب لو الوقت خلص أو كل الحرامية اتحبسوا.'],
- keys:'الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا',hint:'WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا',
+ joyTip:'الموبايل: زق الجويستيك لحد الدايرة الحمرا عشان تجري، أو دوس زرار الجري وانت ماشي.',keys:'الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا',hint:'WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا',
  prefs:'الإعدادات',sens:'حساسية الكاميرا',gfx:'الجرافيكس',gfxH:'عالية (حواف كرتون)',gfxL:'خفيفة (أسرع)',close:'تمام',run:'جري',exit:'خروج',backLobby:'رجوع للوبي',back:'رجوع',
  roleT:'انت حرامي',roleG:'انت الأمن',roleS:'بتتفرج',descT:'اندمج وسط الزوار. اسرق اللوح اللي بروازها دهبي ووديها للعربية في الجراج. متجريش قدام الأمن!',descTSolo:'اندمج وسط الزوار واسرق اللوح الدهبي. في أمن آلي بيلف — لو شافك بتجري أو بتسرق هيجري وراك.',descG:n=>`الحرامية شكلهم زي الزوار بالظبط. راقب مين بيجري أو بيلمس اللوح الدهبي واقبض عليه. ${ar(n)} غلطات وتخسر.`,descS:'الجولة دي شغالة — هتلعب في اللي بعدها.',rules:(a,b)=>`المطلوب: ${ar(a)} لوح · الوقت: ${ar(b)} دقايق`,go:'يلا!',
  paintings:(a,b)=>`اللوح: ${ar(a)} / ${ar(b)}`,mistakes:'غلطات الأمن ',
@@ -237,7 +240,7 @@ en:{t1:'Museum',t2:'Heist',tagline:'Thieves disguised as visitors… and one gua
  whoGuard:'Who is the guard?',random:'Random',gameSettings:'Game settings',sDur:'Round time',min:n=>`${n} min`,sNeed:'Paintings to win',auto:'Auto',sStrikes:'Guard mistakes allowed',sSteal:'Steal speed',fast:'Fast',normal:'Normal',slow:'Slow',sCap:'Bag size',sNpc:'Visitors',few:'Few',many:'Lots',sJail:'Jailbreaks',on:'On',off:'Off',sTags:'Thieves see teammate names',show:'Show',hide:'Hide',botDiff:'Bot guard (solo)',cfgNoteHost:'These settings apply to the next round in your room.',cfgNoteSolo:'These settings apply to the room you create and to solo practice.',sumMin:n=>`${n} min`,sumNeed:'Paintings',sumMist:'Mistakes',waitP2:'The start button turns on when a friend joins.',easy:'Easy',hard:'Hard',
  start:'Start round',solo:'Practice solo vs. a bot guard',howTo:'How to play',
  how:['One player is the guard; everyone else is a thief who looks exactly like the museum visitors.','Thieves: steal the gold-framed paintings (hold E) and carry them to the van in either garage.','Running and stealing give you away. Look at paintings and sit on benches like a visitor.','Caught thieves go to jail in the lobby, and a teammate can break them out.','Guard: arrest with E. Too many innocent arrests and the thieves win. You win if time runs out or every thief is in jail.'],
- keys:'Computer: WASD move · Shift run · E interact · drag the mouse to look · ← → arrows turn the camera',hint:'WASD move · Shift run · E interact · drag to look',
+ joyTip:'Phone: push the joystick out to the red ring to run, or tap the Run button while walking.',keys:'Computer: WASD move · Shift run · E interact · drag the mouse to look · ← → arrows turn the camera',hint:'WASD move · Shift run · E interact · drag to look',
  prefs:'Settings',sens:'Camera sensitivity',gfx:'Graphics',gfxH:'High (cartoon outlines)',gfxL:'Low (faster)',close:'Done',run:'Run',exit:'Exit',backLobby:'Back to lobby',back:'Back',
  roleT:"You're a thief",roleG:"You're the guard",roleS:'Spectating',descT:"Blend in with the visitors. Steal the gold-framed paintings and take them to the van in the garage. Don't run near the guard!",descTSolo:'Blend in and steal the gold paintings. A bot guard patrols — if it sees you running or stealing, it will chase you.',descG:n=>`Thieves look exactly like visitors. Watch who runs or touches the gold paintings, and arrest them. ${n} mistakes and you lose.`,descS:"A round is in progress — you'll play in the next one.",rules:(a,b)=>`Goal: ${a} paintings · Time: ${b} min`,go:'Go!',
  paintings:(a,b)=>`Paintings: ${a} / ${b}`,mistakes:'Guard mistakes ',
@@ -558,7 +561,7 @@ function genRoute(R,speed){
 }
 function npcAt(n,T){let t=(T+n.off)%n.P;if(t<0)t+=n.P;const s=n.segs;let lo=0,hi=s.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(s[m].t0<=t)lo=m;else hi=m-1}const g=s[lo];if(g.w){const f=clamp((t-g.t0)/g.d,0,1);return[g.x0+(g.x1-g.x0)*f,g.z0+(g.z1-g.z0)*f,g.yaw,0,1]}return[g.x0,g.z0,g.yaw,g.pose,0]}
 const NPCMAX=30,NPCC={f:14,n:22,m:30};const npcs=[];
-{const RN=rng(9001);for(let i=0;i<NPCMAX;i++){const sp=1.25+RN()*0.5;const r=genRoute(rng(5000+i*101),sp);const ch=makeChar(makeLook(1000+i*37));scene.add(ch.root);const bub=new THREE.Sprite(bubMat);bub.scale.set(0.6,0.6,1);bub.position.y=3.1;bub.visible=false;ch.root.add(bub);npcs.push({i,ch,bub,segs:r.segs,P:r.P,off:RN()*r.P,sp,angry:0,x:0,z:0,yaw:0})}}
+{const RN=rng(9001);for(let i=0;i<NPCMAX;i++){const sp=1.95+RN()*0.45;const r=genRoute(rng(5000+i*101),sp);const ch=makeChar(makeLook(1000+i*37));scene.add(ch.root);const bub=new THREE.Sprite(bubMat);bub.scale.set(0.6,0.6,1);bub.position.y=3.1;bub.visible=false;ch.root.add(bub);npcs.push({i,ch,bub,segs:r.segs,P:r.P,off:RN()*r.P,sp,angry:0,x:0,z:0,yaw:0})}}
 let npcCount=NPCC.n;
 function setNpcCount(n){npcCount=n;npcs.forEach(p=>{p.ch.root.visible=p.i<n})}
 setNpcCount(NPCC.n);
@@ -582,25 +585,25 @@ addEventListener('keydown',e=>{if(typing(e)||modalOpen())return;keys[e.code]=tru
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')actHeld=false;if(e.key==='Shift')runKey=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false;runKey=false});
 let camYaw=0,camPitch=0.36,camDist=5.4;
-const joy={id:null,ox:0,oy:0,x:0,y:0};let lookId=null,lx=0,ly=0;
+const joy={id:null,ox:0,oy:0,x:0,y:0,sprint:false};let lookId=null,lx=0,ly=0;
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse'&&e.clientX<innerWidth*0.45&&e.clientY>innerHeight*0.3&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;const j=$('joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';$('knob').style.transform=''}
   else if(lookId===null){lookId=e.pointerId;lx=e.clientX;ly=e.clientY}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
 cv.addEventListener('pointermove',e=>{
-  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);if(l>56){dx*=56/l;dy*=56/l}joy.x=dx/56;joy.y=dy/56;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
+  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);const sp=l>82;if(sp!==joy.sprint){joy.sprint=sp;$('joy').classList.toggle('run',sp)}if(l>56){dx*=56/l;dy*=56/l}joy.x=dx/56;joy.y=dy/56;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
   else if(e.pointerId===lookId){const k=(e.pointerType==='mouse'?0.006:0.009)*prefs.sens;camYaw-=(e.clientX-lx)*k;camPitch=clamp(camPitch+(e.clientY-ly)*0.004*prefs.sens,0.08,1.0);lx=e.clientX;ly=e.clientY}
 });
-const pUp=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').hidden=true}if(e.pointerId===lookId)lookId=null};
+const pUp=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joy.sprint=false;$('joy').classList.remove('run');$('joy').hidden=true}if(e.pointerId===lookId)lookId=null};
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
 cv.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.004,2.5,9);e.preventDefault()},{passive:false});
 $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();actPressed=true;actHeld=true});
 for(const ev of['pointerup','pointercancel','pointerleave'])$('bAct').addEventListener(ev,()=>{actHeld=false});
-$('bRun').addEventListener('click',()=>{runTog=!runTog;$('bRun').classList.toggle('on',runTog)});
+$('bRun').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();runTog=!runTog;$('bRun').classList.toggle('on',runTog)});
 function readInput(dt){let ix=0,iy=0;if(keys.KeyW||keys.ArrowUp)iy+=1;if(keys.KeyS||keys.ArrowDown)iy-=1;if(keys.KeyD)ix+=1;if(keys.KeyA)ix-=1;
   if(keys.ArrowLeft)camYaw+=dt*2.2*prefs.sens;if(keys.ArrowRight)camYaw-=dt*2.2*prefs.sens;
-  if(joy.id!==null){ix+=joy.x;iy-=joy.y}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}inp.ix=ix;inp.iy=iy;inp.mag=Math.min(1,m);inp.run=runKey||runTog}
+  if(joy.id!==null){ix+=joy.x;iy-=joy.y}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}inp.ix=ix;inp.iy=iy;inp.mag=Math.min(1,m);inp.run=runKey||runTog||joy.sprint}
 
 /* ---------- game settings ---------- */
 const OPTS={dur:{k:'sDur',v:[180,240,300,420,600],l:v=>t('min',v/60),d:300},need:{k:'sNeed',v:[0,3,4,5,6,7,8],l:v=>v?num(v):t('auto'),d:0},st:{k:'sStrikes',v:[1,2,3,5],l:v=>num(v),d:3},
@@ -611,7 +614,7 @@ function buildCfg(){const g=$('cfgGrid');g.textContent='';for(const k in OPTS){c
   o.v.forEach(v=>{const op=document.createElement('option');op.value=String(v);op.textContent=o.l(v);s.append(op)});s.value=String(cfgSel[k]);
   s.addEventListener('change',()=>{cfgSel[k]=typeof o.d==='number'?+s.value:s.value;LS.cfg=cfgSel;saveLS();cfgSummary()});lb.append(sp,s);g.append(lb)}}
 function cfgSummary(){$('cfgSum').textContent=[t('sumMin',cfgSel.dur/60),t('sumNeed')+': '+(cfgSel.need?num(cfgSel.need):t('auto')),t('sumMist')+': '+num(cfgSel.st),t('sNpc')+': '+OPTS.npc.l(cfgSel.npc)].join(' · ')}
-const STEAL={f:1.5,n:2.6,s:4},BOT={e:{see:8,ch:2.8,lost:2.5},n:{see:11,ch:3.25,lost:3.5},h:{see:14,ch:3.6,lost:5}};
+const STEAL={f:1.5,n:2.6,s:4},BOT={e:{see:8,ch:3.7,lost:2.5},n:{see:11,ch:4.15,lost:3.5},h:{see:14,ch:4.5,lost:5}};
 function makeCfg(nT,solo){return{dur:cfgSel.dur,need:cfgSel.need||(solo?3:clamp(2+nT,3,7)),st:cfgSel.st,steal:STEAL[cfgSel.steal]||2.6,cap:cfgSel.cap,npc:NPCC[cfgSel.npc]||22,jb:cfgSel.jb?1:0,tags:cfgSel.tags?1:0,bot:cfgSel.bot}}
 function cleanCfg(c){c=c||{};return{dur:clamp(+c.dur||300,60,900),need:clamp(+c.need||3,1,12),st:clamp(+c.st||3,1,9),steal:clamp(+c.steal||2.6,0.5,8),cap:clamp(+c.cap||3,1,3),npc:clamp(+c.npc||22,6,NPCMAX),jb:c.jb?1:0,tags:c.tags?1:0,bot:BOT[c.bot]?c.bot:'n'}}
 
@@ -789,7 +792,7 @@ function movePlayer(dt,frozen){
     if(me.pose===2)standUp();me.pose=0;
     const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-fz,rz=fx;
     let dx=fx*inp.iy+rx*inp.ix,dz=fz*inp.iy+rz*inp.ix;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
-    const sp=(inp.run?(myRole==='guard'?3.9:3.6):1.65)*Math.min(1,inp.mag*1.15);
+    const sp=(inp.run?(myRole==='guard'?4.9:4.6):2.2)*Math.min(1,inp.mag*1.15);
     me.x+=dx*sp*dt;me.z+=dz*sp*dt;me.yaw=angLerp(me.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));me.spd=sp;
   }else me.spd=0;
   if(me.pose!==2)collide(me,0.34,me.jailed);
@@ -797,19 +800,19 @@ function movePlayer(dt,frozen){
 
 /* ---------- bot guard (solo) ---------- */
 function botTick(dt,T){
-  const B=BOT[R.cfg.bot]||BOT.n;const d=dst(bot,me);const susp=me.spd>2.3||me.holdPose===3||me.holdPose===4;
+  const B=BOT[R.cfg.bot]||BOT.n;const d=dst(bot,me);const susp=me.spd>3.0||me.holdPose===3||me.holdPose===4;
   const see=!me.jailed&&d<B.see&&los(bot.x,bot.z,me.x,me.z);
   if(bot.mode==='p'){if(see&&susp&&nowS()>R.st){bot.mode='c';bot.lost=0;bot.calm=0;bot.rp=0;bot.tx=me.x;bot.tz=me.z;toast(t('t_botSaw'),'r')}}
   else{if(see){bot.lost=0;bot.tx=me.x;bot.tz=me.z;bot.calm=(!susp&&d>3.5)?bot.calm+dt:0}else bot.lost+=dt;
     if(bot.lost>B.lost||bot.calm>2.5){bot.mode='p';bot.path=[];bot.wait=1.5;toast(t('t_botLost'),'t')}}
-  const speed=bot.mode==='c'?B.ch:1.7;
+  const speed=bot.mode==='c'?B.ch:2.2;
   if(bot.mode==='c'){bot.rp-=dt;if(bot.rp<=0){bot.rp=0.5;bot.path=pathPts({x:bot.x,z:bot.z,rm:roomAt(bot.x,bot.z)},{x:bot.tx,z:bot.tz,rm:roomAt(bot.tx,bot.tz)})}}
   else if(!bot.path.length){bot.wait-=dt;if(bot.wait<=0){const p=spotsG[(Math.random()*spotsG.length)|0];const sp=paintSpot(p,Math.random);bot.path=pathPts({x:bot.x,z:bot.z,rm:roomAt(bot.x,bot.z)},{x:sp.x,z:sp.z,rm:p.rm});bot.wait=1+Math.random()*3}}
   let moved=0;
   if(bot.path.length&&nowS()>R.st){const q=bot.path[0];const dx=q.x-bot.x,dz=q.z-bot.z,l=Math.hypot(dx,dz);if(l<0.2)bot.path.shift();else{const st=Math.min(l,speed*dt);bot.x+=dx/l*st;bot.z+=dz/l*st;bot.yaw=angLerp(bot.yaw,Math.atan2(dx,dz),Math.min(1,dt*10));moved=st/dt}}
   collide(bot,0.34,false);bot.spd=moved;
   if(bot.mode==='c'&&!me.jailed&&d<1.15){goJail();bot.mode='p';bot.path=[];bot.wait=2;bot.grab=performance.now()+700}
-  const c=bot.ch;c.root.position.set(bot.x,0,bot.z);c.root.rotation.y=bot.yaw;c.phase+=dt*bot.spd*4.2;anim(c,bot.spd/1.65,performance.now()<bot.grab?6:0,T,dt);
+  const c=bot.ch;c.root.position.set(bot.x,0,bot.z);c.root.rotation.y=bot.yaw;c.phase+=dt*bot.spd*3.8;anim(c,bot.spd/2.2,performance.now()<bot.grab?6:0,T,dt);
 }
 
 /* ---------- remotes ---------- */
@@ -828,10 +831,10 @@ function updRemotes(dt,ps,T){
     if(!r||r.key!==key){if(r)disposeChar(r.ch);const ch=makeChar(isG?GUARD:playerLook(pr.lk|0));scene.add(ch.root);r={ch,key,x:pr.x,z:pr.z,yaw:pr.y||0,spd:0};remotes.set(p.peer,r)}
     const k=Math.min(1,dt*10);const ox=r.x,oz=r.z;
     if(Math.hypot(pr.x-r.x,pr.z-r.z)>6){r.x=pr.x;r.z=pr.z}else{r.x+=(pr.x-r.x)*k;r.z+=(pr.z-r.z)*k}
-    const v=Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3);r.spd+=(Math.min(v,4.5)-r.spd)*Math.min(1,dt*8);
+    const v=Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3);r.spd+=(Math.min(v,5.5)-r.spd)*Math.min(1,dt*8);
     r.yaw=angLerp(r.yaw,typeof pr.y==='number'?pr.y:r.yaw,k);
     const c=r.ch;c.root.position.set(r.x,0,r.z);c.root.rotation.y=r.yaw;c.tube.visible=!!pr.c;
-    const mv=r.spd>0.15;c.phase+=dt*(mv?r.spd:0)*4.2;anim(c,mv?r.spd/1.65:0,pr.a|0,T,dt);
+    const mv=r.spd>0.15;c.phase+=dt*(mv?r.spd:0)*3.8;anim(c,mv?r.spd/2.2:0,pr.a|0,T,dt);
     setTag(c,tagFor(p));
   }
   for(const[k,r]of remotes)if(!seen.has(k)){disposeChar(r.ch);remotes.delete(k)}
@@ -930,10 +933,10 @@ function update(dt,tms){
   ctx=pre?null:getCtx(ps);
   handleActions(dt);movePlayer(dt,pre);
   for(const n of npcs){if(n.i>=npcCount)continue;const s=npcAt(n,T);n.x=s[0];n.z=s[1];const c=n.ch;c.root.position.set(s[0],0,s[1]);n.yaw=angLerp(n.yaw,s[2],Math.min(1,dt*8));c.root.rotation.y=n.yaw;
-    let pose=s[3],spd=s[4]?n.sp/1.65:0;if(s[4])c.phase+=dt*n.sp*4.2;const an=tms<n.angry;if(an){pose=8;spd=0}n.bub.visible=an;anim(c,spd,pose,T+n.i,dt)}
+    let pose=s[3],spd=s[4]?n.sp/2.2:0;if(s[4])c.phase+=dt*n.sp*3.8;const an=tms<n.angry;if(an){pose=8;spd=0}n.bub.visible=an;anim(c,spd,pose,T+n.i,dt)}
   if(phase==='play'&&R&&R.solo&&bot.ch)botTick(dt,T);
   updRemotes(dt,ps,T);
-  const c=me.ch;c.root.position.set(me.x,0,me.z);c.root.rotation.y=me.yaw;c.tube.visible=me.bag.length>0;c.phase+=dt*me.spd*4.2;anim(c,me.spd/1.65,poseNow(),T,dt);
+  const c=me.ch;c.root.position.set(me.x,0,me.z);c.root.rotation.y=me.yaw;c.tube.visible=me.bag.length>0;c.phase+=dt*me.spd*3.8;anim(c,me.spd/2.2,poseNow(),T,dt);
   if(ctx&&ctx.k==='arrest'){ring.visible=true;ring.position.x=ctx.tg.x;ring.position.z=ctx.tg.z}else ring.visible=false;
   gameTick(dt,ps);hud();updCam();sendPresence(false);
   panelTick-=dt;if(panelTick<=0){panelTick=0.5;if(phase==='lobby')refreshPanel()}
