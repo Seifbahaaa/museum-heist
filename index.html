@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>سرقة المتحف</title>
-
+<title>Museum Heist · سرقة المتحف</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Lalezar&display=swap" rel="stylesheet">
 <style>
@@ -18,28 +17,62 @@ button{font:800 16px Cairo,sans-serif;color:var(--ink);background:var(--y);borde
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:disabled{opacity:.5;cursor:default}
 button.alt{background:#fff}
+button.sq{width:44px;padding:0;display:grid;place-items:center;font-size:18px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--t);outline-offset:2px}
 input,select{font:700 16px Cairo,sans-serif;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+input[type=range]{border:0;padding:0;accent-color:var(--r)}
+label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:#fff;min-height:40px;padding:4px 10px}.seg button.on{background:var(--t);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="ساحة اللعب"></canvas>
+<canvas id="cv" aria-label="Game"></canvas>
 
 <style>
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#panel{position:fixed;top:12px;right:12px;width:min(372px,calc(100vw - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;z-index:8}
-#panel .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 6px}
-#title{font-size:40px;color:var(--ink)}
-#title b{color:var(--r);font-weight:400}
-#pToggle{min-height:40px;width:44px;padding:0;font-size:22px;background:#fff}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px 20px;z-index:20;display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
+#welcome .big{font-size:48px;text-align:center}
+#welcome .big b,#title b{color:var(--r);font-weight:400}
+#welcome h2{margin:0;font-size:22px;font-weight:900}
+#welcome p{margin:0;font-weight:700;color:#4a3f63}
+#welcome input{font-size:20px;text-align:center}
+.err{color:var(--r)!important;min-height:1.2em;font-size:14px}
+#wGo{background:var(--r);color:#fff;font-size:19px}
+#prefs .h{font-size:34px}
+#prefsDone{align-self:stretch}
+#veil{position:fixed;inset:0;background:rgba(28,21,48,.45);z-index:19}
+</style>
+<div id="veil" hidden></div>
+<div id="welcome" class="card modal" hidden>
+  <div class="h big"><span data-t="t1"></span> <b data-t="t2"></b></div>
+  <div class="seg"><button data-lang="ar">العربية</button><button data-lang="en">English</button></div>
+  <h2 data-t="welcomeH"></h2>
+  <p data-t="welcomeP"></p>
+  <input id="wName" maxlength="16" autocomplete="off" data-tp="uname" aria-label="Username">
+  <p id="wErr" class="err"></p>
+  <button id="wGo" data-t="cont"></button>
+</div>
+<div id="prefs" class="card modal" hidden role="dialog" aria-modal="true">
+  <div class="h" data-t="prefs"></div>
+  <label><span data-t="lang"></span><div class="seg"><button data-lang="ar">العربية</button><button data-lang="en">English</button></div></label>
+  <label for="sens"><span data-t="sens"></span><input type="range" id="sens" min="0.4" max="2.2" step="0.1"></label>
+  <label for="gfx"><span data-t="gfx"></span><select id="gfx"></select></label>
+  <button id="prefsDone" data-t="close"></button>
+</div>
+
+<style>
+#panel{position:fixed;top:12px;right:12px;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;z-index:8}
+html[dir=ltr] #panel{right:auto;left:12px}
+#panel .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 6px}
+.phb{display:flex;gap:6px}
+#title{font-size:36px}
 #pBody{overflow:auto;padding:0 16px 16px;touch-action:pan-y;display:flex;flex-direction:column;gap:10px}
 #pBody .sub{margin:0;font-weight:700;color:#4a3f63}
-#pBody label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px}
 #net{font-size:14px;font-weight:700;padding:8px 10px;border-radius:12px;background:#eef9fa;border:2px dashed var(--t)}
 #net.off{background:#fff0f2;border-color:var(--r)}
 .row{display:flex;gap:8px}.row input{flex:1;text-transform:uppercase;letter-spacing:3px;font-weight:900;text-align:center}.row button{flex:none}
-#netIdle,#netIn{display:flex;flex-direction:column;gap:8px}
+#netIdle,#netIn,#hostCtl{display:flex;flex-direction:column;gap:8px}
 #bHost{background:var(--t);color:#fff}
 .codeBox{display:flex;align-items:center;justify-content:space-between;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;font-weight:900}
 .codeBox b{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:34px;letter-spacing:5px;color:var(--r)}
@@ -49,49 +82,42 @@ input,select{font:700 16px Cairo,sans-serif;border:3px solid var(--ink);border-r
 #plist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #plist li em{font-style:normal;font-size:12px;background:var(--y);border:2px solid var(--ink);border-radius:8px;padding:0 6px}
 #waitMsg{font-weight:700;font-size:14px;color:#4a3f63;margin:0}
-#hostCtl{display:flex;flex-direction:column;gap:8px}
 #bStart{background:var(--r);color:#fff;font-size:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px}
+.grid label{font-size:13px}
+.grid select{min-height:40px;padding:4px 8px;font-size:15px}
 details{border-top:2px solid #e8dfcc;padding-top:8px}
 summary{font-weight:900;cursor:pointer}
 details ul{margin:6px 0 0;padding-inline-start:20px;font-size:14px;font-weight:600}
 details li{margin-bottom:4px}
 .keys{font-size:13px;color:#4a3f63;font-weight:700}
 #panel.min #pBody{display:none}
-@media(max-width:600px){#panel{max-height:58dvh}#title{font-size:30px}}
+@media(max-width:600px){#panel{max-height:60dvh}#title{font-size:28px}}
 </style>
-<div id="panel" class="card">
-  <div class="ph"><div class="h" id="title">سرقة <b>المتحف</b></div><button id="pToggle" aria-label="تصغير اللوحة" aria-expanded="true">–</button></div>
+<div id="panel" class="card" hidden>
+  <div class="ph"><div class="h" id="title"><span data-t="t1"></span> <b data-t="t2"></b></div>
+    <div class="phb"><button id="bLang" class="alt sq" aria-label="Language">EN</button><button id="bPrefs" class="alt sq" data-ta="prefs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button><button id="pToggle" class="alt sq" data-ta="minimize">–</button></div></div>
   <div id="pBody">
-    <p class="sub">حرامية متنكرين في زوار… وأمن لازم يعرف مين فيهم.</p>
-    <label for="name">اسمك<input id="name" maxlength="16" autocomplete="off"></label>
+    <p class="sub" data-t="tagline"></p>
+    <label for="name"><span data-t="uname"></span><input id="name" maxlength="16" autocomplete="off"></label>
     <div id="netIdle">
-      <button id="bHost">اعمل أوضة جديدة</button>
-      <div class="row"><input id="code" placeholder="كود أوضة صاحبك" maxlength="6" autocomplete="off" dir="ltr" aria-label="كود الأوضة"><button id="bJoin" class="alt">ادخل</button></div>
+      <button id="bHost" data-t="create"></button>
+      <div class="row"><input id="code" data-tp="codePh" maxlength="6" autocomplete="off" dir="ltr" aria-label="Room code"><button id="bJoin" class="alt" data-t="join"></button></div>
     </div>
     <div id="netIn" hidden>
-      <div class="codeBox">كود الأوضة <b id="codeV" dir="ltr"></b></div>
-      <div class="row"><button id="bCopy" class="alt">انسخ لينك الدعوة</button><button id="bLeave" class="alt">اخرج</button></div>
+      <div class="codeBox"><span data-t="roomCode"></span><b id="codeV" dir="ltr"></b></div>
+      <div class="row"><button id="bCopy" class="alt" data-t="copyLink" style="flex:1"></button><button id="bLeave" class="alt" data-t="leave"></button></div>
     </div>
     <div id="net"></div>
     <ul id="plist"></ul>
     <p id="waitMsg"></p>
     <div id="hostCtl" hidden>
-      <label for="gSel">مين الأمن؟<select id="gSel"></select></label>
-      <label for="dSel">مدة الجولة<select id="dSel"><option value="240">٤ دقايق</option><option value="300" selected>٥ دقايق</option><option value="420">٧ دقايق</option></select></label>
-      <button id="bStart">ابدأ الجولة</button>
+      <label for="gSel"><span data-t="whoGuard"></span><select id="gSel"></select></label>
     </div>
-    <button id="bSolo" class="alt">جرّب لوحدك ضد أمن آلي</button>
-    <details>
-      <summary>ازاي تلعب</summary>
-      <ul>
-        <li>واحد بيبقى <b>الأمن</b>، والباقي <b>حرامية</b> شكلهم زي زوار المتحف بالظبط.</li>
-        <li>الحرامية: اسرقوا اللوح اللي برواز <b>دهبي</b> (دوس E مطوّل) وودّوها للعربية في أي جراج.</li>
-        <li>الجري والسرقة بيبيّنوا عليكم. اتفرجوا على اللوح واقعدوا على الكنب زي الزوار.</li>
-        <li>اللي يتقبض عليه يتحبس في الاستقبال، وزميله يقدر يفتحله السجن.</li>
-        <li>الأمن: اقبض بـ E. لو مسكت ٣ زوار أبرياء الحرامية يكسبوا. بتكسب لو الوقت خلص أو كل الحرامية اتحبسوا.</li>
-      </ul>
-      <p class="keys">الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا</p>
-    </details>
+    <details id="cfgBox" open><summary data-t="gameSettings"></summary><div id="cfgGrid" class="grid"></div></details>
+    <button id="bStart" data-t="start" hidden></button>
+    <button id="bSolo" class="alt" data-t="solo"></button>
+    <details><summary data-t="howTo"></summary><ul id="howList"></ul><p class="keys" data-t="keys"></p></details>
   </div>
 </div>
 
@@ -105,9 +131,11 @@ details li{margin-bottom:4px}
 #hRole.t{background:var(--t);color:#fff}#hRole.g{background:var(--y)}
 #hStr b{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-inline-start:3px;vertical-align:-1px;background:#fff}
 #hStr b.x{background:var(--r)}
-#bExit{pointer-events:auto;min-height:36px;padding:2px 12px;font-size:14px;background:#fff}
+.hbtns{display:flex;gap:6px}
+.hbtns button{pointer-events:auto;min-height:36px;padding:2px 12px;font-size:14px;background:#fff}
+.hbtns button.sq{width:40px;padding:0}
 #prompt{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(28,21,48,.86);color:#fff;border-radius:14px;padding:6px 14px 6px 8px;font-weight:800;pointer-events:none;z-index:5;max-width:92vw}
-#pKey{background:var(--y);color:var(--ink);border-radius:8px;padding:0 9px;font-weight:900;border:2px solid #fff}
+#pKey{background:var(--y);color:var(--ink);border-radius:8px;padding:0 9px;font-weight:900;border:2px solid #fff;white-space:nowrap}
 #pBar{position:absolute;left:8px;right:8px;bottom:-9px;height:7px;background:rgba(28,21,48,.6);border-radius:4px;overflow:hidden}
 #pBar s{display:block;height:100%;width:0;background:var(--y)}
 #slots{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none;z-index:5}
@@ -119,10 +147,11 @@ details li{margin-bottom:4px}
 .toast.r{background:var(--r);color:#fff}.toast.t{background:var(--t);color:#fff}.toast.g{background:var(--y)}
 .toast.out{opacity:0;transform:translateY(-8px)}
 #center{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:7}
-#center .card{padding:16px 26px 20px;text-align:center;width:min(92vw,440px)}
+#center .card{padding:16px 26px 20px;text-align:center;width:min(92vw,460px)}
 #cBig{font-size:54px}
 #cBig.t{color:#13959b}#cBig.g{color:#b8860b}
 #cSmall{font-weight:700;margin:6px 0 0}
+#cRules{font-size:14px;font-weight:800;color:#4a3f63;margin:6px 0 0}
 #cNum{font-size:40px;color:var(--r)}
 #hint{position:fixed;left:12px;bottom:10px;font-size:13px;font-weight:800;color:var(--ink);background:rgba(255,250,240,.85);border-radius:10px;padding:2px 10px;pointer-events:none;z-index:4}
 #endCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 26px;text-align:center;width:min(92vw,420px);z-index:9;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -141,24 +170,24 @@ details li{margin-bottom:4px}
 <div id="hud" hidden>
   <div class="side e"><div id="hRole" class="pill"></div><div id="hStr" class="pill" hidden></div></div>
   <div id="hTime" class="pill">5:00</div>
-  <div class="side"><div id="hScore" class="pill"></div><button id="bExit" hidden>خروج</button></div>
+  <div class="side"><div id="hScore" class="pill"></div><div class="hbtns"><button id="bExit" data-t="exit" hidden></button><button id="bPrefs2" class="sq" data-ta="prefs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div></div>
 </div>
 <div id="prompt" hidden><b id="pKey">E</b><span id="pTxt"></span><i id="pBar"><s></s></i></div>
 <div id="slots" hidden></div>
 <div id="toasts" aria-live="polite"></div>
-<div id="center" hidden><div class="card"><div class="h" id="cBig"></div><p id="cSmall"></p><div class="h" id="cNum"></div></div></div>
-<div id="hint" hidden>WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا</div>
+<div id="center" hidden><div class="card"><div class="h" id="cBig"></div><p id="cSmall"></p><p id="cRules"></p><div class="h" id="cNum"></div></div></div>
+<div id="hint" hidden data-t="hint"></div>
 <div id="joy" hidden><div id="knob"></div></div>
-<button id="bRun" hidden>جري</button>
+<button id="bRun" hidden data-t="run"></button>
 <button id="bAct" hidden>E</button>
-<div id="endCard" class="card" hidden><div class="h" id="eTitle"></div><p id="eWhy"></p><p id="eStats"></p><button id="bBack">رجوع للوبي</button></div>
+<div id="endCard" class="card" hidden><div class="h" id="eTitle"></div><p id="eWhy"></p><p id="eStats"></p><button id="bBack"></button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (function(){
 const $=i=>document.getElementById(i);
-if(!window.THREE){$('net').textContent='ماقدرتش أحمّل محرك الـ 3D. جرّب تفتح الصفحة تاني.';$('net').className='off';return}
+if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:auto 0 40% 0;text-align:center;font:800 18px Cairo,sans-serif">Could not load the 3D engine. Please reload · ماقدرتش أحمّل محرك الـ 3D، افتح الصفحة تاني</p>');return}
 const TAU=Math.PI*2,PI=Math.PI;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hs(s){s=String(s);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -171,10 +200,52 @@ const saveLS=()=>{try{localStorage.setItem('museum-heist',JSON.stringify(LS))}ca
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.body.classList.add('touch');
 
+/* ---------- language ---------- */
+const L={
+ar:{t1:'سرقة',t2:'المتحف',tagline:'حرامية متنكرين في زوار… وأمن لازم يعرف مين فيهم.',welcomeH:'أهلاً! اختار اسمك',welcomeP:'ده الاسم اللي صحابك هيشوفوه في اللعبة.',uname:'اسم المستخدم',cont:'يلا بينا',lang:'اللغة',minimize:'تصغير',
+ create:'اعمل أوضة جديدة',codePh:'كود أوضة صاحبك',join:'ادخل',roomCode:'كود الأوضة',copyLink:'انسخ لينك الدعوة',leave:'اخرج',
+ netIdle:'اعمل أوضة وابعت الكود لصحابك، أو ادخل بكود صاحبك. مش محتاجين أي حساب.',netConn:'بيوصل…',netHub:'انت الهوست. ابعت الكود أو اللينك لصحابك، وخليك فاتح الصفحة طول اللعب.',netIn:'دخلت الأوضة.',
+ errLib:'ماقدرتش أحمّل مكتبة الاتصال. اتأكد من النت وافتح الصفحة تاني.',errCode:'الكود ده مش موجود أو الأوضة اتقفلت.',errBrowser:'المتصفح ده مش بيدعم اللعب الجماعي (WebRTC).',errNet:'مشكلة في الوصول لسيرفر الاتصال. جرّب تاني.',errGen:'حصل خطأ في الاتصال. جرّب تاني.',errTimeout:'ماقدرتش أوصل للأوضة. اتأكد من الكود.',errFull:'الأوضة مليانة (٨ لاعيبة).',errHostLeft:'الهوست قفل الأوضة أو النت فصل.',
+ typeCode:'اكتب كود الأوضة',copied:'اتنسخ! ابعته لصحابك',you:' (انت)',host:'الهوست',inRound:'في جولة',needMore:'محتاجين لاعب تاني على الأقل.',youHost:'انت الهوست — ظبط الإعدادات وابدأ.',waitHost:n=>`مستنيين ${n} يبدأ الجولة.`,nonHostCfg:'الهوست هو اللي بيظبط إعدادات اللعبة.',
+ whoGuard:'مين الأمن؟',random:'عشوائي',gameSettings:'إعدادات اللعبة',sDur:'مدة الجولة',min:n=>`${ar(n)} دقايق`,sNeed:'لوح عشان الحرامية يكسبوا',auto:'تلقائي',sStrikes:'غلطات الأمن المسموحة',sSteal:'سرعة السرقة',fast:'سريعة',normal:'عادي',slow:'بطيئة',sCap:'سعة الشنطة',sNpc:'عدد الزوار',few:'قليل',many:'كتير',sJail:'فك السجن',on:'مسموح',off:'ممنوع',sTags:'أسامي الحرامية لبعض',show:'تظهر',hide:'تختفي',botDiff:'الأمن الآلي (لوحدك)',easy:'سهل',hard:'صعب',
+ start:'ابدأ الجولة',solo:'جرّب لوحدك ضد أمن آلي',howTo:'ازاي تلعب',
+ how:['واحد بيبقى الأمن، والباقي حرامية شكلهم زي زوار المتحف بالظبط.','الحرامية: اسرقوا اللوح اللي برواز دهبي (دوس E مطوّل) وودّوها للعربية في أي جراج.','الجري والسرقة بيبيّنوا عليكم. اتفرجوا على اللوح واقعدوا على الكنب زي الزوار.','اللي يتقبض عليه يتحبس في الاستقبال، وزميله يقدر يفتحله السجن.','الأمن: اقبض بـ E. لو غلطت في زوار أبرياء كتير الحرامية يكسبوا. بتكسب لو الوقت خلص أو كل الحرامية اتحبسوا.'],
+ keys:'الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا',hint:'WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا',
+ prefs:'الإعدادات',sens:'حساسية الكاميرا',gfx:'الجرافيكس',gfxH:'عالية (حواف كرتون)',gfxL:'خفيفة (أسرع)',close:'تمام',run:'جري',exit:'خروج',backLobby:'رجوع للوبي',back:'رجوع',
+ roleT:'انت حرامي',roleG:'انت الأمن',roleS:'بتتفرج',descT:'اندمج وسط الزوار. اسرق اللوح اللي بروازها دهبي ووديها للعربية في الجراج. متجريش قدام الأمن!',descTSolo:'اندمج وسط الزوار واسرق اللوح الدهبي. في أمن آلي بيلف — لو شافك بتجري أو بتسرق هيجري وراك.',descG:n=>`الحرامية شكلهم زي الزوار بالظبط. راقب مين بيجري أو بيلمس اللوح الدهبي واقبض عليه. ${ar(n)} غلطات وتخسر.`,descS:'الجولة دي شغالة — هتلعب في اللي بعدها.',rules:(a,b)=>`المطلوب: ${ar(a)} لوح · الوقت: ${ar(b)} دقايق`,go:'يلا!',
+ paintings:(a,b)=>`اللوح: ${ar(a)} / ${ar(b)}`,mistakes:'غلطات الأمن ',
+ p_deliver:'سلّم اللوح للعربية',p_free:'افتح السجن',p_full:'شنطتك مليانة — روح للعربية',p_steal:'اسرق اللوحة',p_stun:'استنى… الزائر لسه بيزعق',p_arrest:'اقبض عليه',p_stand:'قوم',p_unlook:'كفاية فرجة',p_sit:'اقعد على الكنبة',p_look:'اتفرج على اللوحة',p_jail:'انت محبوس — استنى حد يفتحلك',hold:'E مطوّل',
+ t_stole:n=>`معاك ${ar(n)} لوحة — وديها لعربية الجراج`,t_delivered:'اللوح وصلت العربية!',t_freed:'فتحت السجن! الحرامية خرجوا',t_gotThief:'مسكت حرامي! اتبعت على السجن',t_wrong:(a,b)=>`ده زائر بريء! غلطة ${ar(a)} من ${ar(b)}`,t_caughtMe:'اتقبض عليك! استنى حد من الحرامية يفتحلك السجن',t_caughtMeNoJb:'اتقبض عليك! فك السجن ممنوع في الجولة دي',t_caughtSolo:'الأمن مسكك!',t_guardCaught:'الأمن قبض على حرامي!',t_guardWrong:(a,b)=>`الأمن مسك زائر بريء! (${ar(a)} من ${ar(b)})`,t_jailOpened:'الحرامية فتحوا السجن!',t_free:'اتفكيت! اهرب واندمج تاني',t_bankG:(a,b)=>`الحرامية هرّبوا لوحة! ${ar(a)} من ${ar(b)}`,t_bankT:(a,b)=>`لوحة اتهربت! ${ar(a)} من ${ar(b)}`,t_missing:r=>`لوحة دهبي اختفت من ${r}!`,t_botSaw:'الأمن شافك! اهرب واندمج وسط الزوار',t_botLost:'الأمن تاه منك',
+ r_bank:n=>`الحرامية هرّبوا ${ar(n)} لوح للعربية`,r_strikes:n=>`الأمن قبض على ${ar(n)} زوار أبرياء`,r_bot:'الأمن الآلي قبض عليك',r_time:'الوقت خلص قبل ما الحرامية يكمّلوا',r_gLeft:'الأمن ساب اللعبة',r_tLeft:'الحرامية سابوا اللعبة',r_jailed:'كل الحرامية اتحبسوا',
+ e_tw:'الحرامية كسبوا',e_gw:'الأمن كسب',e_win:'كسبتوا!',e_lose:'خسرتوا',e_stats:(a,b,c)=>`لوح اتهربت: ${ar(a)} من ${ar(b)}`+(c==null?'':` · غلطات الأمن: ${ar(c)}`),
+ guardTag:'الأمن',gallery:n=>`القاعة ${ar(n)}`,lobby:'الاستقبال',dockW:'الجراج الغربي',dockE:'الجراج الشرقي',
+ s_museum:'متحف الألوان',s_sec:'الأمن · SECURITY',s_jail:'السجن',s_van:'العربية · سلّم اللوح هنا',visitor:'زائر',stolen:'لوحة مسروقة',nameShort:'الاسم لازم يكون من ٢ لـ ١٦ حرف'},
+en:{t1:'Museum',t2:'Heist',tagline:'Thieves disguised as visitors… and one guard who has to spot them.',welcomeH:'Welcome! Pick a username',welcomeP:'This is the name your friends will see in the game.',uname:'Username',cont:"Let's go",lang:'Language',minimize:'Minimize',
+ create:'Create a room',codePh:"Friend's room code",join:'Join',roomCode:'Room code',copyLink:'Copy invite link',leave:'Leave',
+ netIdle:"Create a room and send the code to your friends, or join with a friend's code. No account needed.",netConn:'Connecting…',netHub:"You're the host. Send the code or link to your friends, and keep this page open while you play.",netIn:'You joined the room.',
+ errLib:"Couldn't load the connection library. Check your internet and reload.",errCode:"That code doesn't exist or the room was closed.",errBrowser:"This browser doesn't support multiplayer (WebRTC).",errNet:"Couldn't reach the connection server. Try again.",errGen:'Connection error. Try again.',errTimeout:"Couldn't reach the room. Check the code.",errFull:'The room is full (8 players).',errHostLeft:'The host closed the room or the connection dropped.',
+ typeCode:'Enter a room code',copied:'Copied! Send it to your friends',you:' (you)',host:'Host',inRound:'In a round',needMore:'You need at least one more player.',youHost:"You're the host — set up the game and start.",waitHost:n=>`Waiting for ${n} to start the round.`,nonHostCfg:'The host sets the game settings.',
+ whoGuard:'Who is the guard?',random:'Random',gameSettings:'Game settings',sDur:'Round time',min:n=>`${n} min`,sNeed:'Paintings to win',auto:'Auto',sStrikes:'Guard mistakes allowed',sSteal:'Steal speed',fast:'Fast',normal:'Normal',slow:'Slow',sCap:'Bag size',sNpc:'Visitors',few:'Few',many:'Lots',sJail:'Jailbreaks',on:'On',off:'Off',sTags:'Thieves see teammate names',show:'Show',hide:'Hide',botDiff:'Bot guard (solo)',easy:'Easy',hard:'Hard',
+ start:'Start round',solo:'Practice solo vs. a bot guard',howTo:'How to play',
+ how:['One player is the guard; everyone else is a thief who looks exactly like the museum visitors.','Thieves: steal the gold-framed paintings (hold E) and carry them to the van in either garage.','Running and stealing give you away. Look at paintings and sit on benches like a visitor.','Caught thieves go to jail in the lobby, and a teammate can break them out.','Guard: arrest with E. Too many innocent arrests and the thieves win. You win if time runs out or every thief is in jail.'],
+ keys:'Computer: WASD move · Shift run · E interact · drag the mouse to look · ← → arrows turn the camera',hint:'WASD move · Shift run · E interact · drag to look',
+ prefs:'Settings',sens:'Camera sensitivity',gfx:'Graphics',gfxH:'High (cartoon outlines)',gfxL:'Low (faster)',close:'Done',run:'Run',exit:'Exit',backLobby:'Back to lobby',back:'Back',
+ roleT:"You're a thief",roleG:"You're the guard",roleS:'Spectating',descT:"Blend in with the visitors. Steal the gold-framed paintings and take them to the van in the garage. Don't run near the guard!",descTSolo:'Blend in and steal the gold paintings. A bot guard patrols — if it sees you running or stealing, it will chase you.',descG:n=>`Thieves look exactly like visitors. Watch who runs or touches the gold paintings, and arrest them. ${n} mistakes and you lose.`,descS:"A round is in progress — you'll play in the next one.",rules:(a,b)=>`Goal: ${a} paintings · Time: ${b} min`,go:'Go!',
+ paintings:(a,b)=>`Paintings: ${a} / ${b}`,mistakes:'Guard mistakes ',
+ p_deliver:'Load paintings into the van',p_free:'Open the jail',p_full:'Bag full — go to the van',p_steal:'Steal the painting',p_stun:'Wait… the visitor is still yelling',p_arrest:'Arrest',p_stand:'Stand up',p_unlook:'Stop looking',p_sit:'Sit on the bench',p_look:'Look at the painting',p_jail:"You're locked up — wait for a teammate",hold:'Hold E',
+ t_stole:n=>`You have ${n} — take them to the garage van`,t_delivered:'Paintings loaded into the van!',t_freed:'You opened the jail! The thieves are free',t_gotThief:'You caught a thief! Off to jail',t_wrong:(a,b)=>`That was an innocent visitor! Mistake ${a} of ${b}`,t_caughtMe:'You got caught! Wait for a thief to break you out',t_caughtMeNoJb:'You got caught! Jailbreaks are off this round',t_caughtSolo:'The guard caught you!',t_guardCaught:'The guard caught a thief!',t_guardWrong:(a,b)=>`The guard grabbed an innocent visitor! (${a} of ${b})`,t_jailOpened:'The thieves opened the jail!',t_free:"You're free! Run and blend in again",t_bankG:(a,b)=>`The thieves got a painting out! ${a} of ${b}`,t_bankT:(a,b)=>`Painting secured! ${a} of ${b}`,t_missing:r=>`A gold painting is missing from ${r}!`,t_botSaw:'The guard spotted you! Run and blend in',t_botLost:'The guard lost you',
+ r_bank:n=>`The thieves got ${n} paintings to the van`,r_strikes:n=>`The guard arrested ${n} innocent visitors`,r_bot:'The bot guard caught you',r_time:'Time ran out before the thieves finished',r_gLeft:'The guard left the game',r_tLeft:'The thieves left the game',r_jailed:'Every thief is in jail',
+ e_tw:'Thieves win',e_gw:'Guard wins',e_win:'You win!',e_lose:'You lose',e_stats:(a,b,c)=>`Paintings secured: ${a} of ${b}`+(c==null?'':` · Guard mistakes: ${c}`),
+ guardTag:'Guard',gallery:n=>`Gallery ${n}`,lobby:'the lobby',dockW:'the west garage',dockE:'the east garage',
+ s_museum:'MUSEUM OF COLORS',s_sec:'SECURITY',s_jail:'JAIL',s_van:'GETAWAY VAN · DROP HERE',visitor:'Visitor',stolen:'Stolen painting',nameShort:'Username must be 2–16 characters'}};
+let lang=LS.lang==='en'||LS.lang==='ar'?LS.lang:((navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en');
+function t(k,...a){const v=L[lang][k];return typeof v==='function'?v(...a):(v===undefined?k:v)}
+const num=n=>lang==='ar'?ar(n):String(n);
+const prefs={sens:clamp(+LS.sens||1,0.4,2.2),gfx:LS.gfx==='l'?'l':'h'};
 /* ---------- renderer ---------- */
 const cv=$('cv');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.5:1.75));
+const PR=()=>Math.min(window.devicePixelRatio||1,prefs.gfx==='l'?1:(isTouch?1.5:1.75));renderer.setPixelRatio(PR());
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#bfe3f5');
 scene.fog=new THREE.Fog('#bfe3f5',50,120);
@@ -211,9 +282,10 @@ function makeArt(seed,style){
 const ARTS=[];for(let i=0;i<24;i++)ARTS.push(makeArt(1013+i*7919,i%8));
 
 const signs=[];
-function sign(text,w,h,bg,fg,fs){
+function sign(key,w,h,bg,fg,fs){
   const[c,x]=cnv(512,Math.round(512*h/w));const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
-  const draw=()=>{x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.font=fs+'px Lalezar, Cairo, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,c.height/2+fs*0.06);tex.needsUpdate=true};
+  const draw=()=>{const txt=t(key);x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);let f=fs;x.font=f+'px Lalezar, Cairo, sans-serif';while(x.measureText(txt).width>c.width*0.92&&f>20){f-=4;x.font=f+'px Lalezar, Cairo, sans-serif'}
+    x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,c.height/2+f*0.06);tex.needsUpdate=true};
   draw();signs.push(draw);
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));
 }
@@ -233,7 +305,7 @@ const RD=[
  [1,-1,'lobby',['#fff1da','#fff1da','#fff1da','#fff1da'],'#e6e1d6'],
  [2,-1,'dock',['#3f72d9','#3f72d9','#3f72d9','#3f72d9'],'#b8c0c9']];
 const rooms=[],RK={};let gi=0;
-RD.forEach(([c,r,k,w,f,bc],i)=>{const o={i,c,r,k,w,f,bc,x:c*S,z:r*S,doors:[0,0,0,0],adj:[]};o.name=k==='g'?'القاعة '+ar(++gi):k==='lobby'?'الاستقبال':(c===0?'الجراج الغربي':'الجراج الشرقي');rooms.push(o);RK[c+','+r]=o});
+RD.forEach(([c,r,k,w,f,bc],i)=>{const o={i,c,r,k,w,f,bc,x:c*S,z:r*S,doors:[0,0,0,0],adj:[]};o.gi=k==='g'?++gi:0;rooms.push(o);RK[c+','+r]=o});
 const LB=RK['1,-1'],DKS=[RK['0,-1'],RK['2,-1']],GR=rooms.filter(r=>r.k==='g');
 const roomAt=(x,z)=>RK[Math.round(x/S)+','+Math.round(z/S)]||LB;
 [[0,0,1,0],[1,0,2,0],[0,1,1,1],[1,1,2,1],[0,0,0,1],[1,0,1,1],[2,0,2,1],[1,-1,1,0],[0,-1,0,0],[2,-1,2,0]].forEach(([c1,r1,c2,r2])=>{
@@ -287,7 +359,7 @@ GR.forEach(rm=>{
 /* lobby: desk, cage, signs */
 const desk={x0:LB.x+3.5,x1:LB.x+6.9,z0:LB.z-6.75,z1:LB.z-5.65};
 {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.1,1.1),M('#2b2433'));b.position.y=0.55;g.add(b);const t=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.12,1.3),M('#ffd23f'));t.position.y=1.16;g.add(t);
- const sg=sign('الأمن · SECURITY',3,0.55,'#22306b','#ffffff',96);sg.position.set(0,0.6,0.56);g.add(sg);g.position.set(LB.x+5.2,0,LB.z-6.2);scene.add(g);COL.push(desk)}
+ const sg=sign('s_sec',3,0.55,'#22306b','#ffffff',96);sg.position.set(0,0.6,0.56);g.add(sg);g.position.set(LB.x+5.2,0,LB.z-6.2);scene.add(g);COL.push(desk)}
 const cg={x0:LB.x-HF+TH,x1:LB.x-HF+5.2,z0:LB.z-HF+TH,z1:LB.z-HF+4.6};
 const gate={x:(cg.x0+cg.x1)/2,z:cg.z1+1.0},cageC={x:(cg.x0+cg.x1)/2,z:(cg.z0+cg.z1)/2};
 {const bm=M('#3a3a46');const bar=new THREE.CylinderGeometry(0.05,0.05,3.3,6);
@@ -296,10 +368,10 @@ const gate={x:(cg.x0+cg.x1)/2,z:cg.z1+1.0},cageC={x:(cg.x0+cg.x1)/2,z:(cg.z0+cg.
  const b1=new THREE.Mesh(new THREE.BoxGeometry(cg.x1-cg.x0,0.18,0.18),bm);b1.position.set((cg.x0+cg.x1)/2,3.3,cg.z1);scene.add(b1);
  const b2=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.18,cg.z1-cg.z0),bm);b2.position.set(cg.x1,3.3,(cg.z0+cg.z1)/2);scene.add(b2);
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(cg.x1-cg.x0,cg.z1-cg.z0),M('#8a8496'));fl.rotation.x=-PI/2;fl.position.set((cg.x0+cg.x1)/2,0.01,(cg.z0+cg.z1)/2);scene.add(fl);
- const sg=sign('السجن',2.4,0.7,'#ef4b5f','#ffffff',150);sg.position.set(cageC.x,3.75,cg.z1+0.06);scene.add(sg);
+ const sg=sign('s_jail',2.4,0.7,'#ef4b5f','#ffffff',150);sg.position.set(cageC.x,3.75,cg.z1+0.06);scene.add(sg);
  const mk=new THREE.Mesh(new THREE.RingGeometry(0.55,0.75,28).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#ef4b5f'}));mk.position.set(gate.x,0.02,gate.z);scene.add(mk);
  COL.push({x0:cg.x0,x1:cg.x1,z0:cg.z1-0.1,z1:cg.z1+0.1},{x0:cg.x1-0.1,x1:cg.x1+0.1,z0:cg.z0,z1:cg.z1});}
-{const sg=sign('متحف الألوان',6,1.3,'#1c1530','#ffd23f',170);sg.position.set(LB.x+2,3.55,LB.z-HF+TH+0.02);scene.add(sg)}
+{const sg=sign('s_museum',6,1.3,'#1c1530','#ffd23f',170);sg.position.set(LB.x+2,3.55,LB.z-HF+TH+0.02);scene.add(sg)}
 const guardSpawn={x:LB.x+2,z:LB.z+0.5};
 
 /* docks: van, drop zone, crates */
@@ -310,7 +382,7 @@ DKS.forEach(DK=>{
   box(2.5,2.3,4.4,'#f7f7fb',0,1.5,0);box(2.54,0.38,4.44,'#ef4b5f',0,1.25,0);box(2.4,1.75,1.5,'#f7f7fb',0,1.2,-2.95);box(2.2,0.7,0.06,'#2b3a55',0,1.6,-3.71);box(1.9,1.8,0.06,'#d9dbe6',0,1.5,2.22);
   const wg=new THREE.CylinderGeometry(0.45,0.45,0.32,16).rotateZ(PI/2);for(const[x,z]of[[1.2,1.3],[-1.2,1.3],[1.2,-2.7],[-1.2,-2.7]]){const w=new THREE.Mesh(wg,M('#222028'));w.position.set(x,0.45,z);g.add(w)}
   scene.add(g);COL.push({x0:DK.x-1.3,x1:DK.x+1.3,z0:DK.z-8.3,z1:DK.z-2.4});
-  const sg=sign('العربية · سلّم اللوح هنا',4.4,0.8,'#ffd23f','#1c1530',92);sg.position.set(DK.x,3.45,DK.z-2.3);scene.add(sg);
+  const sg=sign('s_van',4.4,0.8,'#ffd23f','#1c1530',92);sg.position.set(DK.x,3.45,DK.z-2.3);scene.add(sg);
   const d={x:DK.x,z:DK.z-1.2,rm:DK};drops.push(d);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.0,1.3,36).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#ffd23f'}));ring.position.set(d.x,0.02,d.z);scene.add(ring);
   for(const[x,z]of[[6.8,-6.8],[-6.8,-6.9],[6.8,5.8]]){const c=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.3,1.5),M('#c58b4a'));c.position.set(DK.x+x,0.65,DK.z+z);scene.add(c);COL.push({x0:DK.x+x-0.75,x1:DK.x+x+0.75,z0:DK.z+z-0.75,z1:DK.z+z+0.75})}
@@ -348,54 +420,115 @@ function collide(o,r,jail){
   if(jail){o.x=clamp(o.x,cg.x0+r,cg.x1-r);o.z=clamp(o.z,cg.z0+r,cg.z1-r)}
 }
 
-/* ---------- characters ---------- */
-const HAIR=['#3b2416','#5a3a1e','#1c1530','#8b5a2b','#c98f3e','#6b6b6b','#d94f2b'];
-const SHIRT=['#ffffff','#ffffff','#ffffff','#f1f1f1','#8fd14f','#ff9aa8','#9fd3ff','#ffd86b','#c7a8ff','#5fbf6a'];
-const PANTS=['#2b3a67','#1f2a4d','#3b3b46','#6b4f3a','#2f5d50'];
-const TIES=['#ef4b5f','#2b59c3','#1c1530'],HATS=['#5fbf6a','#2b59c3','#ef4b5f','#3b3b46'];
-const GUARD={skin:'#e8b48a',hair:'#3b2416',shirt:'#f2d21b',pants:'#22306b',tie:null,hat:'#22306b',bald:false,size:1.06,tube:false};
-function makeLook(seed){const R=rng(seed);const pk=a=>a[(R()*a.length)|0];return{skin:pk(SKN),hair:pk(HAIR),shirt:pk(SHIRT),pants:pk(PANTS),tie:R()<0.45?pk(TIES):null,hat:R()<0.2?pk(HATS):null,bald:R()<0.1,size:0.92+R()*0.16,tube:R()<0.22}}
+
+/* ---------- characters (toon, merged parts, blended animation) ---------- */
+const HAIR=['#3b2416','#5a3a1e','#1c1530','#8b5a2b','#c98f3e','#6b6b6b','#d94f2b','#e8c07a'];
+const SHIRT=['#ffffff','#ffffff','#ffffff','#f1f1f1','#8fd14f','#ff9aa8','#9fd3ff','#ffd86b','#c7a8ff','#5fbf6a','#ff9f3f'];
+const STRIPE=['#2fc1c7','#ef4b5f','#3b3b46','#5fbf6a','#8a4fd8'];
+const PANTS=['#2b3a67','#1f2a4d','#3b3b46','#6b4f3a','#2f5d50','#7a3b5a'];
+const SHOES=['#2a2230','#5a3a1e','#f4f4f4','#ef4b5f'];
+const TIES=['#ef4b5f','#2b59c3','#1c1530'],HATS=['#5fbf6a','#2b59c3','#ef4b5f','#3b3b46','#ffd23f'];
+const GUARD={skin:'#e8b48a',hair:'#3b2416',shirt:'#f2d21b',pants:'#22306b',shoe:'#1c1530',tie:null,hat:'#22306b',hatT:'cap',hs:0,glasses:false,pat:'vest',sleeve:false,bw:1.06,size:1.06,tube:false,guard:true};
+function makeLook(seed){const R=rng(seed);const pk=a=>a[(R()*a.length)|0];
+  return{skin:pk(SKN),hair:pk(HAIR),shirt:pk(SHIRT),pants:pk(PANTS),shoe:pk(SHOES),tie:R()<0.35?pk(TIES):null,hat:R()<0.18?pk(HATS):null,hatT:R()<0.55?'cap':'beanie',hs:pk([0,0,0,1,1,2,3,3,4,5]),glasses:R()<0.22,pat:R()<0.28?'s':'p',stripe:pk(STRIPE),sleeve:R()<0.4,bw:0.9+R()*0.25,size:0.9+R()*0.18,tube:R()<0.22}}
 const playerLook=s=>{const l=makeLook(s);l.tube=false;return l};
-const CG={body:new THREE.SphereGeometry(1,18,14),head:new THREE.SphereGeometry(0.4,18,14),hair:new THREE.SphereGeometry(0.43,18,10,0,TAU,0,PI*0.52),eye:new THREE.SphereGeometry(0.1,10,8),pup:new THREE.SphereGeometry(0.052,8,6),leg:new THREE.CylinderGeometry(0.13,0.12,0.55,8).translate(0,-0.275,0),shoe:new THREE.SphereGeometry(0.15,10,8),arm:new THREE.CapsuleGeometry(0.09,0.38,4,8).translate(0,-0.28,0),hand:new THREE.SphereGeometry(0.11,10,8),tie:new THREE.BoxGeometry(0.11,0.34,0.05),tube:new THREE.CylinderGeometry(0.11,0.11,0.95,12),capTop:new THREE.CylinderGeometry(0.42,0.44,0.2,16),brim:new THREE.BoxGeometry(0.5,0.05,0.3),shadow:new THREE.CircleGeometry(0.55,20).rotateX(-PI/2)};
+
+const gradTex=(()=>{const d=new Uint8Array([120,120,120,255,195,195,195,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
+const charMat=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gradTex});
+const outMat=new THREE.MeshBasicMaterial({color:0x1c1530,side:THREE.BackSide});
+const _c=new THREE.Color(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
+const mx=(x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(_v.set(x,y,z),_q.setFromEuler(_e.set(rx,ry,rz)),_s.set(sx,sy,sz));
+function part(geo,color,m4){const g=geo.index?geo.toNonIndexed():geo.clone();if(m4)g.applyMatrix4(m4);const n=g.attributes.position.count,p=g.attributes.position.array,col=new Float32Array(n*3);
+  for(let i=0;i<n;i++){_c.set(typeof color==='function'?color(p[i*3],p[i*3+1],p[i*3+2]):color);col[i*3]=_c.r;col[i*3+1]=_c.g;col[i*3+2]=_c.b}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));return g}
+function merge(parts){let n=0;for(const p of parts)n+=p.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;
+  for(const p of parts){P.set(p.attributes.position.array,o);N.set(p.attributes.normal.array,o);C.set(p.attributes.color.array,o);o+=p.attributes.position.count*3;p.dispose()}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeBoundingSphere();return g}
+const shade=(hex,f)=>'#'+_c.set(hex).multiplyScalar(f).getHexString();
+const G={sph:new THREE.SphereGeometry(1,20,14),sphS:new THREE.SphereGeometry(1,10,8),hairCap:new THREE.SphereGeometry(0.43,20,10,0,TAU,0,PI*0.55),
+  leg:new THREE.CylinderGeometry(0.13,0.12,0.55,10).translate(0,-0.275,0),arm:new THREE.CapsuleGeometry(0.09,0.38,4,10).translate(0,-0.28,0),
+  box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,16),cone:new THREE.ConeGeometry(1,1,8),torus:new THREE.TorusGeometry(0.085,0.016,6,16),
+  collar:new THREE.TorusGeometry(0.2,0.05,6,18),smile:new THREE.TorusGeometry(0.075,0.02,6,12,PI),tube:new THREE.CylinderGeometry(0.11,0.11,0.95,12),
+  shadow:new THREE.CircleGeometry(0.55,20).rotateX(-PI/2)};
 const shadowMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.16,depthWrite:false});
+const GC={};const gcache=(k,f)=>GC[k]||(GC[k]=f());
+const eyeGeo=()=>gcache('eye',()=>merge([part(G.sph,'#ffffff',mx(0,0,0,0.1,0.12,0.06)),part(G.sphS,'#15121c',mx(0,-0.012,0.045,0.056,0.062,0.03)),part(G.sphS,'#ffffff',mx(0.022,0.022,0.07,0.02,0.02,0.01))]));
+const browGeo=c=>gcache('br'+c,()=>part(G.box,c,mx(0,0,0,0.14,0.035,0.035)));
+const mouthGeo=k=>gcache('m'+k,()=>k==='o'?part(G.sphS,'#5a1f2b',mx(0,0,0,0.06,0.075,0.03)):part(G.smile,'#6b2b2b',mx(0,0,0,1,1,1,0,0,k==='s'?PI:0)));
+const legGeo=(p,s)=>gcache('lg'+p+s,()=>merge([part(G.leg,p),part(G.sph,s,mx(0,-0.55,0.07,0.15,0.09,0.21))]));
+const armGeo=(sh,sk,sl)=>gcache('am'+sh+sk+sl,()=>merge([part(G.arm,sl?((x,y)=>y>-0.24?sh:sk):sh),part(G.sph,sk,mx(0,-0.58,0,0.11,0.11,0.11))]));
+function bodyGeo(L){const bw=L.bw||1;
+  const shirtCol=L.pat==='s'?((x,y)=>Math.floor((y+5)*9)%2?L.shirt:L.stripe):L.pat==='vest'?((x,y)=>(y>-0.02&&y<0.06)||(y>0.22&&y<0.3)?'#e6e9ef':L.shirt):L.shirt;
+  const ps=[part(G.sph,shirtCol,mx(0,0.16,0,0.5*bw,0.5,0.45*bw)),part(G.sph,L.pants,mx(0,-0.18,0,0.47*bw,0.32,0.43*bw)),
+    part(G.collar,L.guard?'#22306b':shade(L.shirt,0.88),mx(0,0.6,0,1,1,1,PI/2)),part(G.cyl,shade(L.pants,0.7),mx(0,-0.02,0,0.47*bw+0.005,0.05,0.43*bw+0.005))];
+  if(L.tie)ps.push(part(G.box,L.tie,mx(0,0.2,0.43*bw,0.11,0.34,0.05,-0.18)),part(G.box,shade(L.tie,0.8),mx(0,0.4,0.42*bw,0.1,0.07,0.06)));
+  if(L.guard)ps.push(part(G.cyl,'#d9a400',mx(-0.22,0.32,0.4,0.07,0.02,0.07,PI/2)));
+  return merge(ps)}
+function headGeo(L){const sk=L.skin,hc=L.hair,ps=[part(G.sph,sk,mx(0,0,0,0.4,0.41,0.39)),part(G.sph,sk,mx(0.39,0,0,0.055,0.09,0.07)),part(G.sph,sk,mx(-0.39,0,0,0.055,0.09,0.07)),
+    part(G.sph,shade(sk,0.9),mx(0,-0.03,0.39,0.065,0.06,0.06)),part(G.sph,'#ff9aa8',mx(0.22,-0.1,0.31,0.07,0.04,0.03)),part(G.sph,'#ff9aa8',mx(-0.22,-0.1,0.31,0.07,0.04,0.03))];
+  const hs=L.hs;
+  if(hs!==4)ps.push(part(G.hairCap,hc,mx(0,0.05,-0.04,1,1,1,-0.42)));
+  if(hs===1)for(let i=0;i<9;i++){const a=i/9*TAU;ps.push(part(G.sph,hc,mx(Math.cos(a)*0.3,0.26+Math.sin(i*1.7)*0.04,Math.sin(a)*0.28-0.05,0.13,0.13,0.13)))}
+  if(hs===2)ps.push(part(G.sph,hc,mx(0,0.4,-0.24,0.17,0.17,0.17)),part(G.collar,shade(hc,0.8),mx(0,0.3,-0.19,0.5,0.5,0.5,0.9)));
+  if(hs===3)ps.push(part(G.sph,hc,mx(0,-0.16,-0.17,0.43,0.48,0.3)));
+  if(hs===5)for(let i=0;i<6;i++){const a=i/6*PI-PI/2;ps.push(part(G.cone,hc,mx(Math.sin(a)*0.2,0.42,-0.04+Math.cos(a)*0.05,0.08,0.22,0.08,0,0,-Math.sin(a)*0.5)))}
+  if(L.hat){if(L.hatT==='cap')ps.push(part(G.cyl,L.hat,mx(0,0.3,-0.02,0.43,0.2,0.43)),part(G.sph,L.hat,mx(0,0.38,-0.02,0.43,0.12,0.43)),part(G.box,shade(L.hat,0.85),mx(0,0.24,0.32,0.5,0.05,0.32)));
+    else ps.push(part(G.sph,L.hat,mx(0,0.12,-0.02,0.44,0.38,0.44)),part(G.cyl,shade(L.hat,0.8),mx(0,0.13,-0.02,0.445,0.09,0.445)),part(G.sph,'#fffaf0',mx(0,0.5,-0.02,0.08,0.08,0.08)))}
+  if(L.glasses)ps.push(part(G.torus,'#1c1530',mx(0.14,0.06,0.37)),part(G.torus,'#1c1530',mx(-0.14,0.06,0.37)),part(G.box,'#1c1530',mx(0,0.07,0.385,0.09,0.02,0.02)));
+  return merge(ps)}
 function makeChar(L){
   const root=new THREE.Group(),b=new THREE.Group();root.add(b);
-  const shd=new THREE.Mesh(CG.shadow,shadowMat);shd.position.y=0.02;root.add(shd);
-  const add=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(p||b).add(o);return o};
-  add(CG.body,M(L.shirt),0,1.16,0).scale.set(0.5,0.5,0.45);
-  add(CG.body,M(L.pants),0,0.82,0).scale.set(0.47,0.32,0.43);
-  const legs=[1,-1].map(s=>{const l=add(CG.leg,M(L.pants),0.2*s,0.6,0);add(CG.shoe,M('#2a2230'),0,-0.55,0.06,l).scale.set(1,0.55,1.35);return l});
-  const arms=[1,-1].map(s=>{const a=add(CG.arm,M(L.shirt),0.5*s,1.4,0);a.rotation.z=0.12*s;add(CG.hand,M(L.skin),0,-0.58,0,a);return a});
-  const head=add(CG.head,M(L.skin),0,1.95,0);
-  if(!L.bald){add(CG.hair,M(L.hair),0,0.05,-0.04,head).rotation.x=-0.4}
-  for(const s of[1,-1]){add(CG.eye,M('#ffffff'),0.14*s,0.05,0.33,head).scale.set(1,1.2,0.6);add(CG.pup,M('#15121c'),0.14*s,0.04,0.395,head)}
-  if(L.tie)add(CG.tie,M(L.tie),0,1.22,0.43).rotation.x=-0.18;
-  if(L.hat){add(CG.capTop,M(L.hat),0,0.3,-0.02,head);add(CG.brim,M(L.hat),0,0.22,0.32,head)}
-  const tube=add(CG.tube,M('#c58b4a'),0.12,1.3,-0.46);tube.rotation.z=0.55;tube.visible=!!L.tube;
+  const shd=new THREE.Mesh(G.shadow,shadowMat);shd.position.y=0.02;root.add(shd);
+  const bg=bodyGeo(L);const body=new THREE.Mesh(bg,charMat);body.position.y=1.0;b.add(body);
+  const bo=new THREE.Mesh(bg,outMat);bo.position.y=1.0;bo.scale.setScalar(1.045);b.add(bo);
+  const legs=[1,-1].map(s=>{const l=new THREE.Mesh(legGeo(L.pants,L.shoe),charMat);l.position.set(0.2*s,0.6,0);b.add(l);return l});
+  const arms=[1,-1].map(s=>{const a=new THREE.Mesh(armGeo(L.shirt==='#ffffff'&&L.pat==='s'?L.stripe:L.shirt,L.skin,L.sleeve?1:0),charMat);a.position.set(0.5*s*(L.bw||1)*0.98,1.4,0);b.add(a);return a});
+  const hd=new THREE.Group();hd.position.y=1.95;b.add(hd);
+  const hg=headGeo(L);hd.add(new THREE.Mesh(hg,charMat));const ho=new THREE.Mesh(hg,outMat);ho.scale.setScalar(1.05);hd.add(ho);
+  const eyes=[1,-1].map(s=>{const e=new THREE.Mesh(eyeGeo(),charMat);e.position.set(0.14*s,0.06,0.33);hd.add(e);return e});
+  const bc=L.hs===4?'#3b2416':shade(L.hair,0.75);
+  const brows=[1,-1].map(s=>{const e=new THREE.Mesh(browGeo(bc),charMat);e.position.set(0.14*s,0.21,0.36);hd.add(e);return e});
+  const mouths={s:new THREE.Mesh(mouthGeo('s'),charMat),o:new THREE.Mesh(mouthGeo('o'),charMat),f:new THREE.Mesh(mouthGeo('f'),charMat)};
+  mouths.s.position.set(0,-0.15,0.37);mouths.o.position.set(0,-0.17,0.37);mouths.f.position.set(0,-0.2,0.37);for(const k in mouths){mouths[k].visible=k==='s';hd.add(mouths[k])}
+  const tube=new THREE.Mesh(G.tube,M('#c58b4a'));tube.position.set(0.12,1.3,-0.46);tube.rotation.z=0.55;tube.visible=!!L.tube;b.add(tube);
   root.scale.setScalar(L.size||1);
-  return{root,b,legs,arms,head,tube,phase:0,tag:null,tagKey:''};
+  const c={root,b,legs,arms,hd,eyes,brows,mouths,tube,outl:[bo,ho],phase:0,tag:null,tagKey:'',seed:Math.random()*10,blinkAt:Math.random()*4,blinkEnd:0,mood:'s',guard:!!L.guard,
+    j:{lL:0,lR:0,aL:0,aR:0,aLz:0.1,aRz:-0.1,by:0,bx:0,bz:0,sy:1,hx:0,hy:0,hz:0,br:0},tg:{}};
+  setOutline(c);return c;
 }
-function anim(c,spd,pose,t){
-  const s=Math.sin(c.phase),a=Math.min(spd,1.4);const[lL,lR]=c.legs,[aL,aR]=c.arms;
-  lL.rotation.x=s*0.75*a;lR.rotation.x=-s*0.75*a;aL.rotation.x=-s*0.65*a;aR.rotation.x=s*0.65*a;aL.rotation.z=0.12;aR.rotation.z=-0.12;
-  c.b.position.y=Math.abs(Math.cos(c.phase))*0.07*a;c.b.rotation.x=spd>1.5?0.18:0;c.head.rotation.set(0,0,0);
+const setOutline=c=>{for(const o of c.outl)o.visible=prefs.gfx==='h'};
+function disposeChar(c){scene.remove(c.root);if(c.tag){c.tag.material.map.dispose();c.tag.material.dispose()}c.root.traverse(o=>{if(o.isMesh&&o.parent===c.b&&o.geometry&&o.geometry!==G.tube&&!Object.values(GC).includes(o.geometry))o.geometry.dispose()});for(const m of c.hd.children)if(m.geometry&&!Object.values(GC).includes(m.geometry))m.geometry.dispose()}
+function anim(c,spd,pose,t,dt){
+  const a=Math.min(spd,1.6),s=Math.sin(c.phase),T=c.tg,idle=a<0.05;
+  T.lL=s*0.75*a;T.lR=-s*0.75*a;T.aL=-s*0.7*a;T.aR=s*0.7*a;T.aLz=0.1+0.06*a;T.aRz=-0.1-0.06*a;
+  T.by=Math.abs(Math.cos(c.phase))*0.08*a+(idle?Math.sin(t*2.2+c.seed)*0.012:0);T.bx=a>1.3?0.24:a*0.05;T.bz=Math.cos(c.phase)*0.05*a;
+  T.sy=1+(idle?Math.sin(t*2.2+c.seed)*0.018:-Math.abs(Math.cos(c.phase))*0.03*a);
+  T.hx=a>1.3?-0.15:0;T.hy=idle?Math.sin(t*0.45+c.seed*3)*0.4*Math.max(0,Math.sin(t*0.21+c.seed)):0;T.hz=-T.bz*0.7;T.br=c.guard?0.25:0;
+  let mood=c.guard?'f':(a>1.3?'o':'s');
   switch(pose){
-  case 1:aL.rotation.x=aR.rotation.x=0.45;aL.rotation.z=-0.3;aR.rotation.z=0.3;c.head.rotation.z=Math.sin(t*0.8)*0.12;c.head.rotation.x=-0.1;break;
-  case 2:c.b.position.y=-0.22;lL.rotation.x=lR.rotation.x=-1.45;aL.rotation.x=aR.rotation.x=-0.35;break;
-  case 3:aL.rotation.x=-2.5+Math.sin(t*16)*0.18;aR.rotation.x=-2.5-Math.sin(t*16)*0.18;c.b.position.y=0.05;break;
-  case 4:aL.rotation.x=aR.rotation.x=-1.4+Math.sin(t*10)*0.15;c.b.rotation.x=0.2;break;
-  case 5:aL.rotation.x=-1.5+Math.sin(t*20)*0.3;aR.rotation.x=-1.5-Math.sin(t*20)*0.3;break;
-  case 6:aL.rotation.x=aR.rotation.x=-1.7;c.b.rotation.x=0.25;break;
-  case 7:c.head.rotation.x=0.35;aL.rotation.x=aR.rotation.x=0.1;break;
-  case 8:{c.b.position.y=Math.abs(Math.sin(t*9))*0.35;aL.rotation.x=-2.9+Math.sin(t*12)*0.4;aR.rotation.x=-2.9-Math.sin(t*12)*0.4;aL.rotation.z=0.5;aR.rotation.z=-0.5;c.head.rotation.y=Math.sin(t*18)*0.35;break}
+  case 1:T.aL=T.aR=0.45;T.aLz=-0.32;T.aRz=0.32;T.hz=Math.sin(t*0.8+c.seed)*0.12;T.hx=-0.12;T.hy=Math.sin(t*0.3+c.seed)*0.15;
+    if(Math.sin(t*0.4+c.seed*5)>0.82){T.aR=-1.5;T.aRz=-0.25;mood='o'}break;
+  case 2:T.by=-0.22;T.lL=T.lR=-1.45;T.aL=T.aR=-0.35;T.bx=-0.05;break;
+  case 3:T.aL=-2.5+Math.sin(t*16)*0.18;T.aR=-2.5-Math.sin(t*16)*0.18;T.by=0.08;T.hx=-0.25;T.hy=0;mood='o';break;
+  case 4:T.aL=T.aR=-1.4+Math.sin(t*10)*0.15;T.bx=0.22;T.hy=0;break;
+  case 5:T.aL=-1.5+Math.sin(t*20)*0.3;T.aR=-1.5-Math.sin(t*20)*0.3;T.hy=0;mood='o';break;
+  case 6:T.aL=T.aR=-1.7;T.bx=0.28;T.hy=0;T.br=0.45;mood='o';break;
+  case 7:T.hx=0.38;T.aL=T.aR=0.1;T.hy=Math.sin(t*0.6)*0.2;T.br=-0.35;mood='f';break;
+  case 8:T.by=Math.abs(Math.sin(t*9))*0.35;T.aL=-2.9+Math.sin(t*12)*0.4;T.aR=-2.9-Math.sin(t*12)*0.4;T.aLz=0.5;T.aRz=-0.5;T.hy=Math.sin(t*18)*0.35;T.hx=0;T.br=0.5;mood='o';break;
   }
+  const k=Math.min(1,dt*13),J=c.j;for(const key in T)J[key]+=(T[key]-J[key])*k;
+  c.legs[0].rotation.x=J.lL;c.legs[1].rotation.x=J.lR;c.arms[0].rotation.x=J.aL;c.arms[1].rotation.x=J.aR;c.arms[0].rotation.z=J.aLz;c.arms[1].rotation.z=J.aRz;
+  c.b.position.y=J.by;c.b.rotation.x=J.bx;c.b.rotation.z=J.bz;c.b.scale.set(1+(1-J.sy)*0.5,J.sy,1+(1-J.sy)*0.5);c.hd.rotation.set(J.hx,J.hy,J.hz);
+  c.brows[0].rotation.z=J.br;c.brows[1].rotation.z=-J.br;c.brows[0].position.y=c.brows[1].position.y=0.21-Math.abs(J.br)*0.04;
+  if(t>c.blinkAt){c.blinkEnd=t+0.13;c.blinkAt=t+2+Math.random()*4}const ey=t<c.blinkEnd?0.12:1;c.eyes[0].scale.y=c.eyes[1].scale.y=ey;
+  if(mood!==c.mood){c.mouths[c.mood].visible=false;c.mouths[mood].visible=true;c.mood=mood}
 }
 function tagSprite(text,color){
   const[c,x]=cnv(320,72);x.font='900 34px Cairo, sans-serif';const w=Math.min(312,x.measureText(text).width+32);
   x.fillStyle=color;const r=18,X=(320-w)/2;x.beginPath();x.moveTo(X+r,6);x.arcTo(X+w,6,X+w,66,r);x.arcTo(X+w,66,X,66,r);x.arcTo(X,66,X,6,r);x.arcTo(X,6,X+w,6,r);x.fill();
   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(text,160,38);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(1.9,0.43,1);s.position.y=2.8;s.renderOrder=10;return s}
-function setTag(ch,t){const k=t?t.t+'|'+t.c:'';if(k===ch.tagKey)return;ch.tagKey=k;if(ch.tag){ch.root.remove(ch.tag);ch.tag.material.map.dispose();ch.tag.material.dispose();ch.tag=null}if(t){ch.tag=tagSprite(t.t,t.c);ch.root.add(ch.tag)}}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(1.9,0.43,1);s.position.y=2.95;s.renderOrder=10;return s}
+function setTag(ch,tg){const k=tg?tg.t+'|'+tg.c:'';if(k===ch.tagKey)return;ch.tagKey=k;if(ch.tag){ch.root.remove(ch.tag);ch.tag.material.map.dispose();ch.tag.material.dispose();ch.tag=null}if(tg){ch.tag=tagSprite(tg.t,tg.c);ch.root.add(ch.tag)}}
 const bubMat=(()=>{const[c,x]=cnv(64,64);x.fillStyle='#ef4b5f';x.beginPath();x.arc(32,32,30,0,TAU);x.fill();x.fillStyle='#fff';x.font='900 44px Cairo, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('!',32,36);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false})})();
 
 /* ---------- NPCs ---------- */
@@ -415,23 +548,28 @@ function genRoute(R,speed){
   return{segs,P:t};
 }
 function npcAt(n,T){let t=(T+n.off)%n.P;if(t<0)t+=n.P;const s=n.segs;let lo=0,hi=s.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(s[m].t0<=t)lo=m;else hi=m-1}const g=s[lo];if(g.w){const f=clamp((t-g.t0)/g.d,0,1);return[g.x0+(g.x1-g.x0)*f,g.z0+(g.z1-g.z0)*f,g.yaw,0,1]}return[g.x0,g.z0,g.yaw,g.pose,0]}
-const NPCN=isTouch?20:26;const npcs=[];
-{const RN=rng(9001);for(let i=0;i<NPCN;i++){const sp=1.25+RN()*0.5;const r=genRoute(rng(5000+i*101),sp);const ch=makeChar(makeLook(1000+i*37));scene.add(ch.root);const bub=new THREE.Sprite(bubMat);bub.scale.set(0.6,0.6,1);bub.position.y=3;bub.visible=false;ch.root.add(bub);npcs.push({i,ch,bub,segs:r.segs,P:r.P,off:RN()*r.P,sp,angry:0,x:0,z:0,yaw:0})}}
+const NPCMAX=30,NPCC={f:14,n:22,m:30};const npcs=[];
+{const RN=rng(9001);for(let i=0;i<NPCMAX;i++){const sp=1.25+RN()*0.5;const r=genRoute(rng(5000+i*101),sp);const ch=makeChar(makeLook(1000+i*37));scene.add(ch.root);const bub=new THREE.Sprite(bubMat);bub.scale.set(0.6,0.6,1);bub.position.y=3.1;bub.visible=false;ch.root.add(bub);npcs.push({i,ch,bub,segs:r.segs,P:r.P,off:RN()*r.P,sp,angry:0,x:0,z:0,yaw:0})}}
+let npcCount=NPCC.n;
+function setNpcCount(n){npcCount=n;npcs.forEach(p=>{p.ch.root.visible=p.i<n})}
+setNpcCount(NPCC.n);
 
 /* ---------- local player ---------- */
 const me={x:LB.x+Math.random()*4-2,z:LB.z+2+Math.random()*3,yaw:0,pose:0,spd:0,holdPose:0,actUntil:0,look:(Math.random()*1e9)|0,ch:null,bag:[],banked:[],jailed:false,fr:0,ar:{},st:0,wr:null,arH:0,seat:null,frSnap:{}};
-function setMyLook(L){if(me.ch)scene.remove(me.ch.root);me.ch=makeChar(L);scene.add(me.ch.root)}
+function setMyLook(Lk){if(me.ch)disposeChar(me.ch);me.ch=makeChar(Lk);scene.add(me.ch.root)}
 setMyLook(playerLook(me.look));
-let myName=String(LS.name||'').trim().slice(0,16)||('زائر '+ar(10+((Math.random()*89)|0)));
+const cleanName=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+let myName=cleanName(LS.name);
 $('name').value=myName;
-$('name').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,16)||'زائر';LS.name=myName;saveLS();lastSend=0});
+$('name').addEventListener('input',e=>{const v=cleanName(e.target.value);if(v.length>=2){myName=v;LS.name=v;saveLS();lastSend=0}});
 const ring=new THREE.Mesh(new THREE.RingGeometry(0.6,0.82,32).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#ef4b5f',transparent:true,opacity:0.9}));ring.position.y=0.03;ring.visible=false;scene.add(ring);
 
 /* ---------- input ---------- */
 const keys={};let actHeld=false,actPressed=false,runKey=false,runTog=false;
 const inp={ix:0,iy:0,mag:0,run:false};
 const typing=e=>e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
-addEventListener('keydown',e=>{if(typing(e))return;keys[e.code]=true;if(e.code==='KeyE'){if(!e.repeat)actPressed=true;actHeld=true}if(e.key==='Shift')runKey=true;if(/^(Arrow|Space)/.test(e.code))e.preventDefault()});
+const modalOpen=()=>!$('welcome').hidden||!$('prefs').hidden;
+addEventListener('keydown',e=>{if(typing(e)||modalOpen())return;keys[e.code]=true;if(e.code==='KeyE'){if(!e.repeat)actPressed=true;actHeld=true}if(e.key==='Shift')runKey=true;if(/^(Arrow|Space)/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')actHeld=false;if(e.key==='Shift')runKey=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false;runKey=false});
 let camYaw=0,camPitch=0.36,camDist=5.4;
@@ -443,7 +581,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);if(l>56){dx*=56/l;dy*=56/l}joy.x=dx/56;joy.y=dy/56;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
-  else if(e.pointerId===lookId){const k=e.pointerType==='mouse'?0.006:0.009;camYaw-=(e.clientX-lx)*k;camPitch=clamp(camPitch+(e.clientY-ly)*0.004,0.08,1.0);lx=e.clientX;ly=e.clientY}
+  else if(e.pointerId===lookId){const k=(e.pointerType==='mouse'?0.006:0.009)*prefs.sens;camYaw-=(e.clientX-lx)*k;camPitch=clamp(camPitch+(e.clientY-ly)*0.004*prefs.sens,0.08,1.0);lx=e.clientX;ly=e.clientY}
 });
 const pUp=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').hidden=true}if(e.pointerId===lookId)lookId=null};
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
@@ -452,14 +590,26 @@ $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();actPressed=true;
 for(const ev of['pointerup','pointercancel','pointerleave'])$('bAct').addEventListener(ev,()=>{actHeld=false});
 $('bRun').addEventListener('click',()=>{runTog=!runTog;$('bRun').classList.toggle('on',runTog)});
 function readInput(dt){let ix=0,iy=0;if(keys.KeyW||keys.ArrowUp)iy+=1;if(keys.KeyS||keys.ArrowDown)iy-=1;if(keys.KeyD)ix+=1;if(keys.KeyA)ix-=1;
-  if(keys.ArrowLeft)camYaw+=dt*2.2;if(keys.ArrowRight)camYaw-=dt*2.2;
+  if(keys.ArrowLeft)camYaw+=dt*2.2*prefs.sens;if(keys.ArrowRight)camYaw-=dt*2.2*prefs.sens;
   if(joy.id!==null){ix+=joy.x;iy-=joy.y}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}inp.ix=ix;inp.iy=iy;inp.mag=Math.min(1,m);inp.run=runKey||runTog}
+
+/* ---------- game settings ---------- */
+const OPTS={dur:{k:'sDur',v:[180,240,300,420,600],l:v=>t('min',v/60),d:300},need:{k:'sNeed',v:[0,3,4,5,6,7,8],l:v=>v?num(v):t('auto'),d:0},st:{k:'sStrikes',v:[1,2,3,5],l:v=>num(v),d:3},
+  steal:{k:'sSteal',v:['f','n','s'],l:v=>t({f:'fast',n:'normal',s:'slow'}[v]),d:'n'},cap:{k:'sCap',v:[1,2,3],l:v=>num(v),d:3},npc:{k:'sNpc',v:['f','n','m'],l:v=>t({f:'few',n:'normal',m:'many'}[v]),d:'n'},
+  jb:{k:'sJail',v:[1,0],l:v=>t(v?'on':'off'),d:1},tags:{k:'sTags',v:[1,0],l:v=>t(v?'show':'hide'),d:1},bot:{k:'botDiff',v:['e','n','h'],l:v=>t({e:'easy',n:'normal',h:'hard'}[v]),d:'n'}};
+const cfgSel={};for(const k in OPTS){const v=LS.cfg&&LS.cfg[k];cfgSel[k]=OPTS[k].v.includes(v)?v:OPTS[k].d}
+function buildCfg(){const g=$('cfgGrid');g.textContent='';for(const k in OPTS){const o=OPTS[k];const lb=document.createElement('label');lb.htmlFor='cfg_'+k;const sp=document.createElement('span');sp.textContent=t(o.k);const s=document.createElement('select');s.id='cfg_'+k;
+  o.v.forEach(v=>{const op=document.createElement('option');op.value=String(v);op.textContent=o.l(v);s.append(op)});s.value=String(cfgSel[k]);
+  s.addEventListener('change',()=>{cfgSel[k]=typeof o.d==='number'?+s.value:s.value;LS.cfg=cfgSel;saveLS()});lb.append(sp,s);g.append(lb)}}
+const STEAL={f:1.5,n:2.6,s:4},BOT={e:{see:8,ch:2.8,lost:2.5},n:{see:11,ch:3.25,lost:3.5},h:{see:14,ch:3.6,lost:5}};
+function makeCfg(nT,solo){return{dur:cfgSel.dur,need:cfgSel.need||(solo?3:clamp(2+nT,3,7)),st:cfgSel.st,steal:STEAL[cfgSel.steal]||2.6,cap:cfgSel.cap,npc:NPCC[cfgSel.npc]||22,jb:cfgSel.jb?1:0,tags:cfgSel.tags?1:0,bot:cfgSel.bot}}
+function cleanCfg(c){c=c||{};return{dur:clamp(+c.dur||300,60,900),need:clamp(+c.need||3,1,12),st:clamp(+c.st||3,1,9),steal:clamp(+c.steal||2.6,0.5,8),cap:clamp(+c.cap||3,1,3),npc:clamp(+c.npc||22,6,NPCMAX),jb:c.jb?1:0,tags:c.tags?1:0,bot:BOT[c.bot]?c.bot:'n'}}
 
 /* ---------- networking state ---------- */
 let room=null,myPeer=null,connected=false,netState='idle',netMsg='';
 let hostPeer=null,off=0,offS=[],offHost=null,lastHU=-1;
 let phase='lobby',R=null,myRole='visitor',result=null;
-let banked=new Set(),gone=new Set(),goneKey='x',seenSt=0,lastWrK=0,arrSum=0,frSum=0,bankN=0,guardMiss=0,thiefMiss=0,candT=0,stunUntil=0,arrCool=0,goTime=0;
+let banked=new Set(),gone=new Set(),goneKey='x',seenSt=0,lastWrK=0,arrSum=0,frSum=0,bankN=0,guardMiss=0,thiefMiss=0,candT=0,stunUntil=0,arrCool=0;
 const joinT=Date.now();
 const nowS=()=>Date.now()+off;
 let lastSend=0;
@@ -467,18 +617,15 @@ const remotes=new Map();
 const isHost=()=>!!myPeer&&hostPeer===myPeer;
 function inRound(p){return R&&p.presence&&p.presence.rd===R.id}
 function roundThieves(ps){return ps.filter(p=>!p.sameTab&&inRound(p)&&R.th.includes(p.peer))}
-
 function sendPresence(force){
-  if(!room)return;const t=performance.now();const iv=phase==='play'?100:220;if(!force&&t-lastSend<iv)return;lastSend=t;
-  const p={n:myName,j:NET.hub?1:joinT,t:Date.now(),lk:me.look,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,y:Math.round(me.yaw*100)/100,a:poseNow(),c:me.bag.length?1:0,
+  if(!room)return;const tm=performance.now();const iv=phase==='play'?100:220;if(!force&&tm-lastSend<iv)return;lastSend=tm;
+  const p={n:myName||t('visitor'),j:NET.hub?1:joinT,t:Date.now(),lk:me.look,x:Math.round(me.x*100)/100,z:Math.round(me.z*100)/100,y:Math.round(me.yaw*100)/100,a:poseNow(),c:me.bag.length?1:0,
     rd:phase==='play'&&R&&!R.solo?R.id:null,bag:me.bag,bk:me.banked,jl:me.jailed?1:0,fr:me.fr,ar:me.ar,st:me.st,wr:me.wr};
-  if(isHost()){p.rnd=R&&!R.solo?R:null;p.agg=R&&!R.solo?[...banked]:[];p.res=result&&R&&!R.solo?{id:R.id,w:result.w,why:result.why}:null}
+  if(isHost()){p.rnd=R&&!R.solo?R:null;p.agg=R&&!R.solo?[...banked]:[];p.res=result&&R&&!R.solo?{id:R.id,w:result.w,r:result.r,n:result.n}:null}
   room.presence(p).catch(()=>{});
 }
 function poseNow(){if(performance.now()<me.actUntil)return 6;if(me.holdPose)return me.holdPose;if(me.jailed&&me.pose===0)return 7;return me.pose}
-
-
-function netTick(ps,dt){
+function netTick(ps){
   const cands=ps.filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.j==='number'&&p.presence.n);
   cands.sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));
   const h=cands[0];hostPeer=h?h.peer:null;
@@ -487,17 +634,19 @@ function netTick(ps,dt){
     if(h.updatedAt!==lastHU){lastHU=h.updatedAt;offS.push(h.presence.t-h.updatedAt);if(offS.length>40)offS.shift();off=Math.max(...offS)}
   }else if(h&&h.sameTab){off=0;offS=[];offHost=h.peer}
   if(h&&!h.sameTab){const rn=h.presence.rnd,rs=h.presence.res;
-    if(rn&&rn.id&&Array.isArray(rn.th)&&(!R||R.id!==rn.id)&&!(R&&R.solo&&phase==='play')&&!(rs&&rs.id===rn.id))startRound(rn)}
+    if(rn&&typeof rn.id==='string'&&Array.isArray(rn.th)&&Array.isArray(rn.tg)&&rn.cfg&&(!R||R.id!==rn.id)&&!(R&&R.solo&&phase==='play')&&!(rs&&rs.id===rn.id))
+      startRound({id:rn.id,seed:rn.seed|0,st:+rn.st||0,g:String(rn.g),th:rn.th.map(String),tg:rn.tg.map(x=>x|0),cfg:cleanCfg(rn.cfg)})}
 }
 
 /* ---------- rounds ---------- */
 function pickTargets(seed,count){const Rr=rng(seed);const ids=spotsG.map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=(Rr()*(i+1))|0;[ids[i],ids[j]]=[ids[j],ids[i]]}return ids.slice(0,count)}
 const bot={x:0,z:0,yaw:0,path:[],mode:'p',lost:0,calm:0,wait:0,rp:0,spd:0,ch:null,tx:0,tz:0,grab:0};
 function startRound(Rn){
-  R=Rn;result=null;banked=new Set();gone=new Set();goneKey='x';seenSt=0;lastWrK=0;arrSum=0;frSum=0;bankN=0;guardMiss=0;thiefMiss=0;candT=0;stunUntil=0;goTime=0;
+  R=Rn;result=null;banked=new Set();gone=new Set();goneKey='x';seenSt=0;lastWrK=0;arrSum=0;frSum=0;bankN=0;guardMiss=0;thiefMiss=0;candT=0;stunUntil=0;
   Object.assign(me,{bag:[],banked:[],jailed:false,fr:0,ar:{},st:0,wr:null,arH:0,pose:0,holdPose:0,seat:null,frSnap:{}});
   myRole=R.solo?'thief':R.g===myPeer?'guard':R.th.includes(myPeer)?'thief':'spec';
   me.look=(Math.random()*1e9)|0;setMyLook(myRole==='guard'?GUARD:playerLook(me.look));
+  setNpcCount(R.cfg.npc);
   const Rs=rng((R.seed^hs(myPeer||'solo'))>>>0);
   if(myRole==='guard'){me.x=guardSpawn.x;me.z=guardSpawn.z;me.yaw=0}
   else if(myRole==='thief'){const p=spotsG[(Rs()*spotsG.length)|0];const sp=paintSpot(p,Rs);me.x=sp.x;me.z=sp.z;me.yaw=sp.yaw}
@@ -510,17 +659,16 @@ function startRound(Rn){
 function toLobby(){
   phase='lobby';myRole='visitor';if(me.jailed){me.x=gate.x;me.z=gate.z+1}
   Object.assign(me,{jailed:false,bag:[],banked:[],pose:0,holdPose:0,seat:null});
-  paintings.forEach(p=>{p.fr.material=frameMat;p.cn.visible=true;p.em.visible=false});
-  gone=new Set();goneKey='x';if(bot.ch)bot.ch.root.visible=false;setMyLook(playerLook(me.look));ui();sendPresence(true);
+  paintings.forEach(p=>{p.fr.material=frameMat;p.cn.visible=true;p.em.visible=false});gone=new Set();goneKey='x';
+  setNpcCount(NPCC.n);if(bot.ch)bot.ch.root.visible=false;setMyLook(playerLook(me.look));ui();sendPresence(true);
 }
-function goJail(){me.jailed=true;me.bag=[];me.pose=0;me.seat=null;me.x=cageC.x+(Math.random()-0.5)*2;me.z=cageC.z+(Math.random()-0.5)*1.6;me.frSnap={};if(room)room.peers().forEach(p=>{if(p.presence)me.frSnap[p.peer]=p.presence.fr|0});toast(R.solo?'الأمن مسكك!':'اتقبض عليك! استنى حد من الحرامية يفتحلك السجن','r')}
-
-$('bSolo').addEventListener('click',()=>{const seed=(Math.random()*1e9)|0;startRound({id:'solo'+seed,solo:true,seed,st:nowS()+3500,dur:240,g:'bot',th:[],need:3,tg:pickTargets(seed,6)})});
+function goJail(){me.jailed=true;me.bag=[];me.pose=0;me.seat=null;me.x=cageC.x+(Math.random()-0.5)*2;me.z=cageC.z+(Math.random()-0.5)*1.6;me.frSnap={};if(room)room.peers().forEach(p=>{if(p.presence)me.frSnap[p.peer]=p.presence.fr|0});toast(t(R.solo?'t_caughtSolo':R.cfg.jb?'t_caughtMe':'t_caughtMeNoJb'),'r')}
+$('bSolo').addEventListener('click',()=>{const seed=(Math.random()*1e9)|0;const cfg=makeCfg(1,true);startRound({id:'solo'+seed,solo:true,seed,st:nowS()+3500,g:'bot',th:[],tg:pickTargets(seed,cfg.need+3),cfg})});
 $('bStart').addEventListener('click',()=>{
   const ps=players();if(ps.length<2||!isHost())return;const sel=$('gSel').value;
   const g=sel==='rnd'||!ps.some(p=>p.peer===sel)?ps[(Math.random()*ps.length)|0].peer:sel;
-  const th=ps.map(p=>p.peer).filter(x=>x!==g);const seed=(Math.random()*1e9)|0;const need=clamp(2+th.length,3,7);
-  startRound({id:'r'+seed.toString(36),seed,st:Date.now()+off+4500,dur:+$('dSel').value||300,g,th,need,tg:pickTargets(seed,need+3)});
+  const th=ps.map(p=>p.peer).filter(x=>x!==g);const seed=(Math.random()*1e9)|0;const cfg=makeCfg(th.length,false);
+  startRound({id:'r'+seed.toString(36),seed,st:Date.now()+off+4500,g,th,tg:pickTargets(seed,cfg.need+3),cfg});
 });
 $('bBack').addEventListener('click',toLobby);
 $('bExit').addEventListener('click',toLobby);
@@ -528,69 +676,73 @@ $('pToggle').addEventListener('click',()=>{const m=$('panel').classList.toggle('
 
 /* ---------- lobby panel ---------- */
 function players(){if(!room)return[];return room.peers().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.n&&typeof p.presence.j==='number').sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1))}
-let panelKey='',panelT=0;
+let panelKey='';
 function refreshPanel(force){
   const ps=players();
-  const key=netState+'|'+NET.code+'|'+hostPeer+'|'+myPeer+'|'+ps.map(p=>p.peer+':'+p.presence.n+':'+(p.presence.rd?1:0)).join(',');
+  const key=lang+'|'+netState+'|'+netMsg+'|'+NET.code+'|'+hostPeer+'|'+myPeer+'|'+ps.map(p=>p.peer+':'+p.presence.n+':'+(p.presence.rd?1:0)).join(',');
   if(!force&&key===panelKey)return;panelKey=key;
   const net=$('net');net.className=netState==='off'?'off':'';
-  net.textContent=netState==='off'?netMsg:netState==='ok'?(NET.hub?'انت الهوست. ابعت الكود أو اللينك لصحابك، وخليك فاتح الصفحة طول اللعب.':'دخلت الأوضة.'):netState==='connecting'?'بيوصل…':'اعمل أوضة وابعت الكود لصحابك، أو ادخل بكود صاحبك. مش محتاجين أي حساب.';
+  net.textContent=netState==='off'?t(netMsg):netState==='ok'?t(NET.hub?'netHub':'netIn'):netState==='connecting'?t('netConn'):t('netIdle');
   $('netIdle').hidden=!!NET.peer;$('netIn').hidden=!NET.peer;$('codeV').textContent=NET.code||'';
   const ul=$('plist');ul.textContent='';
-  ps.forEach((p,i)=>{const li=document.createElement('li');const dot=document.createElement('i');dot.style.background=['#ef4b5f','#2fc1c7','#ffd23f','#8a4fd8','#8fd14f','#ff9f3f','#ff8fb1','#4f8ef7'][i%8];const sp=document.createElement('span');sp.textContent=String(p.presence.n).slice(0,16)+(p.sameTab?' (انت)':'');li.append(dot,sp);if(p.peer===hostPeer){const em=document.createElement('em');em.textContent='الهوست';li.append(em)}if(p.presence.rd){const em=document.createElement('em');em.textContent='في جولة';li.append(em)}ul.append(li)});
-  const host=isHost();$('hostCtl').hidden=!(host&&ps.length>=2);
+  ps.forEach((p,i)=>{const li=document.createElement('li');const dot=document.createElement('i');dot.style.background=['#ef4b5f','#2fc1c7','#ffd23f','#8a4fd8','#8fd14f','#ff9f3f','#ff8fb1','#4f8ef7'][i%8];const sp=document.createElement('span');sp.textContent=cleanName(p.presence.n)+(p.sameTab?t('you'):'');li.append(dot,sp);if(p.peer===hostPeer){const em=document.createElement('em');em.textContent=t('host');li.append(em)}if(p.presence.rd){const em=document.createElement('em');em.textContent=t('inRound');li.append(em)}ul.append(li)});
+  const host=isHost(),inRoom=!!NET.peer&&netState==='ok';
+  $('hostCtl').hidden=$('bStart').hidden=!(host&&ps.length>=2);
+  $('cfgBox').hidden=inRoom&&!host;
   const w=$('waitMsg');
-  if(netState!=='ok')w.textContent='';
-  else if(ps.length<2)w.textContent='محتاجين لاعب تاني على الأقل.';
-  else if(host)w.textContent='انت الهوست — اختار الأمن وابدأ.';
-  else{const hp=ps.find(p=>p.peer===hostPeer);w.textContent='مستنيين '+(hp?String(hp.presence.n).slice(0,16):'الهوست')+' يبدأ الجولة.'}
-  if(host){const sel=$('gSel'),v=sel.value;sel.textContent='';const o=document.createElement('option');o.value='rnd';o.textContent='عشوائي';sel.append(o);ps.forEach(p=>{const op=document.createElement('option');op.value=p.peer;op.textContent=String(p.presence.n).slice(0,16)+(p.sameTab?' (انت)':'');sel.append(op)});sel.value=[...sel.options].some(x=>x.value===v)?v:'rnd'}
+  if(!inRoom)w.textContent='';
+  else if(ps.length<2)w.textContent=t('needMore');
+  else if(host)w.textContent=t('youHost');
+  else{const hp=ps.find(p=>p.peer===hostPeer);w.textContent=t('waitHost',hp?cleanName(hp.presence.n):t('host'))+' '+t('nonHostCfg')}
+  if(host){const sel=$('gSel'),v=sel.value;sel.textContent='';const o=document.createElement('option');o.value='rnd';o.textContent=t('random');sel.append(o);ps.forEach(p=>{const op=document.createElement('option');op.value=p.peer;op.textContent=cleanName(p.presence.n)+(p.sameTab?t('you'):'');sel.append(op)});sel.value=[...sel.options].some(x=>x.value===v)?v:'rnd'}
 }
 
 /* ---------- UI ---------- */
-function toast(t,c){const d=document.createElement('div');d.className='toast '+(c||'');d.textContent=t;const box=$('toasts');box.prepend(d);while(box.children.length>4)box.lastChild.remove();setTimeout(()=>d.classList.add('out'),3200);setTimeout(()=>d.remove(),3700)}
+function toast(txt,c){const d=document.createElement('div');d.className='toast '+(c||'');d.textContent=txt;const box=$('toasts');box.prepend(d);while(box.children.length>4)box.lastChild.remove();setTimeout(()=>d.classList.add('out'),3200);setTimeout(()=>d.remove(),3700)}
 function ui(){
-  const play=phase==='play';
-  $('panel').hidden=phase!=='lobby';$('hud').hidden=!play;$('endCard').hidden=phase!=='end';
+  const play=phase==='play',wel=!$('welcome').hidden;
+  $('panel').hidden=phase!=='lobby'||wel;$('hud').hidden=!play;$('endCard').hidden=phase!=='end';
   $('slots').hidden=!(play&&myRole==='thief');$('bExit').hidden=!(play&&R&&R.solo);
-  $('bAct').hidden=$('bRun').hidden=!isTouch||phase==='end';$('hint').hidden=isTouch||phase==='end';
-  const hr=$('hRole');hr.className='pill '+(myRole==='thief'?'t':myRole==='guard'?'g':'');hr.textContent=myRole==='thief'?'انت حرامي':myRole==='guard'?'انت الأمن':'بتتفرج';
+  $('bAct').hidden=$('bRun').hidden=!isTouch||phase==='end'||wel;$('hint').hidden=isTouch||phase==='end'||wel;
+  const hr=$('hRole');hr.className='pill '+(myRole==='thief'?'t':myRole==='guard'?'g':'');hr.textContent=t(myRole==='thief'?'roleT':myRole==='guard'?'roleG':'roleS');
   slotKey='-';refreshPanel(true);
 }
 let slotKey='-';
-function renderSlots(){const k=me.bag.join(',');if(k===slotKey)return;slotKey=k;const box=$('slots');box.textContent='';for(let i=0;i<3;i++){const d=document.createElement('div');d.className='slot';const id=me.bag[i];if(id!==undefined){const im=document.createElement('img');im.alt='لوحة مسروقة';im.src=paintings[id].art.url;d.append(im)}const sm=document.createElement('small');sm.textContent=ar(i+1);d.append(sm);box.append(d)}}
-function showEnd(){
-  phase='end';const tw=result.w==='t';const mine=(myRole==='thief'&&tw)||(myRole==='guard'&&!tw);
-  const t=$('eTitle');t.textContent=myRole==='spec'?(tw?'الحرامية كسبوا':'الأمن كسب'):(mine?'كسبتوا!':'خسرتوا');t.style.color=tw?'#13959b':'#b8860b';
-  $('eWhy').textContent=result.why;
-  $('eStats').textContent='لوح اتهربت: '+ar(banked.size)+' من '+ar(R.need)+(R.solo?'':' · غلطات الأمن: '+ar(curSt()));
-  $('bBack').textContent=R.solo?'رجوع':'رجوع للوبي';
-  ui();
+function renderSlots(){const cap=R?R.cfg.cap:3;const k=cap+':'+me.bag.join(',');if(k===slotKey)return;slotKey=k;const box=$('slots');box.textContent='';for(let i=0;i<cap;i++){const d=document.createElement('div');d.className='slot';const id=me.bag[i];if(id!==undefined&&paintings[id]){const im=document.createElement('img');im.alt=t('stolen');im.src=paintings[id].art.url;d.append(im)}const sm=document.createElement('small');sm.textContent=num(i+1);d.append(sm);box.append(d)}}
+function reasonText(r){return t('r_'+r.r,r.n)}
+function renderEnd(){
+  if(!result||!R)return;const tw=result.w==='t';const mine=(myRole==='thief'&&tw)||(myRole==='guard'&&!tw);
+  const el=$('eTitle');el.textContent=myRole==='spec'?t(tw?'e_tw':'e_gw'):t(mine?'e_win':'e_lose');el.style.color=tw?'#13959b':'#b8860b';
+  $('eWhy').textContent=reasonText(result);
+  $('eStats').textContent=t('e_stats',num(banked.size),num(R.cfg.need),R.solo?null:num(curSt()));
+  $('bBack').textContent=t(R.solo?'back':'backLobby');
 }
+function showEnd(){phase='end';renderEnd();ui()}
 const curSt=()=>myRole==='guard'?me.st:seenSt;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const roomName=rm=>rm.k==='g'?t('gallery',rm.gi):rm.k==='lobby'?t('lobby'):t(rm.c===0?'dockW':'dockE');
 
 /* ---------- context & actions ---------- */
 function nearPainting(){let best=null,bd=9;for(const p of paintings){const vx=me.x-p.x,vz=me.z-p.z;if(Math.abs(vx)>4||Math.abs(vz)>4)continue;const al=vx*p.n[0]+vz*p.n[1],lat=vx*p.n[1]-vz*p.n[0];if(al>0.3&&al<2.7&&Math.abs(lat)<p.w/2+0.5&&al<bd){bd=al;best=p}}return best}
 function nearSeat(){for(const rm of GR){if(Math.abs(me.x-rm.x)>3||Math.abs(me.z-rm.z)>3)continue;for(const s of rm.seats)if(Math.hypot(me.x-s.ax,me.z-s.az)<0.9)return s}return null}
 function guardTarget(ps){const fx=Math.sin(camYaw),fz=Math.cos(camYaw);let best=null,bd=2.7;
   const test=(x,z,o)=>{const dx=x-me.x,dz=z-me.z,d=Math.hypot(dx,dz);if(d<bd&&d>0.05&&(dx*fx+dz*fz)/d>0.4){bd=d;best=o}};
-  npcs.forEach(n=>test(n.x,n.z,{t:'n',i:n.i,x:n.x,z:n.z}));
+  npcs.forEach(n=>{if(n.i<npcCount)test(n.x,n.z,{t:'n',i:n.i,x:n.x,z:n.z})});
   roundThieves(ps).forEach(p=>{const r=remotes.get(p.peer);if(r&&!p.presence.jl)test(r.x,r.z,{t:'p',peer:p.peer,x:r.x,z:r.z})});
   return best}
 function getCtx(ps){
   if(phase==='end'||(phase==='play'&&myRole==='spec'))return null;
-  if(me.jailed)return{k:'jail',txt:'انت محبوس — استنى حد يفتحلك'};
+  if(me.jailed)return{k:'jail',txt:t('p_jail')};
   if(phase==='play'&&myRole==='thief'){
-    if(me.bag.length)for(const d of drops)if(dst(me,d)<2.0)return{k:'deliver',hold:1.8,id:'d'+d.x,txt:'سلّم اللوح للعربية',pose:4};
-    if(!R.solo&&dst(me,gate)<1.8&&roundThieves(ps).some(p=>p.presence.jl))return{k:'free',hold:2.5,id:'gate',txt:'افتح السجن',pose:5};
-    const p=nearPainting();if(p&&R.tg.includes(p.id)&&!gone.has(p.id)){if(me.bag.length>=3)return{k:'full',txt:'شنطتك مليانة — روح للعربية'};return{k:'steal',hold:2.6,id:'p'+p.id,p,txt:'اسرق اللوحة',pose:3}}
+    if(me.bag.length)for(const d of drops)if(dst(me,d)<2.0)return{k:'deliver',hold:1.8,id:'d'+d.x,txt:t('p_deliver'),pose:4};
+    if(!R.solo&&R.cfg.jb&&dst(me,gate)<1.8&&roundThieves(ps).some(p=>p.presence.jl))return{k:'free',hold:2.5,id:'gate',txt:t('p_free'),pose:5};
+    const p=nearPainting();if(p&&R.tg.includes(p.id)&&!gone.has(p.id)){if(me.bag.length>=R.cfg.cap)return{k:'full',txt:t('p_full')};return{k:'steal',hold:R.cfg.steal,id:'p'+p.id,p,txt:t('p_steal'),pose:3}}
   }
-  if(phase==='play'&&myRole==='guard'){const tg=guardTarget(ps);if(tg){if(performance.now()<stunUntil)return{k:'stun',txt:'استنى… الزائر لسه بيزعق'};return{k:'arrest',tg,txt:'اقبض عليه'}}}
-  if(me.pose===2)return{k:'stand',txt:'قوم'};
-  if(me.pose===1)return{k:'unlook',txt:'كفاية فرجة'};
-  const st=nearSeat();if(st)return{k:'sit',seat:st,txt:'اقعد على الكنبة'};
-  const p=nearPainting();if(p&&!gone.has(p.id))return{k:'look',p,txt:'اتفرج على اللوحة'};
+  if(phase==='play'&&myRole==='guard'){const tg=guardTarget(ps);if(tg){if(performance.now()<stunUntil)return{k:'stun',txt:t('p_stun')};return{k:'arrest',tg,txt:t('p_arrest')}}}
+  if(me.pose===2)return{k:'stand',txt:t('p_stand')};
+  if(me.pose===1)return{k:'unlook',txt:t('p_unlook')};
+  const st=nearSeat();if(st)return{k:'sit',seat:st,txt:t('p_sit')};
+  const p=nearPainting();if(p&&!gone.has(p.id))return{k:'look',p,txt:t('p_look')};
   return null;
 }
 let holdT=0,holdId=null,ctx=null;
@@ -604,16 +756,16 @@ function handleActions(dt){
   if(actPressed&&ctx&&!ctx.hold)tap(ctx);actPressed=false;
 }
 function complete(c){
-  if(c.k==='steal'){me.bag=[...me.bag,c.p.id];toast('معاك '+ar(me.bag.length)+' لوحة — وديها لعربية الجراج','t')}
-  else if(c.k==='deliver'){me.banked=[...me.banked,...me.bag];me.bag.forEach(i=>banked.add(i));me.bag=[];toast('اللوح وصلت العربية!','t')}
-  else if(c.k==='free'){me.fr++;toast('فتحت السجن! الحرامية خرجوا','t')}
+  if(c.k==='steal'){me.bag=[...me.bag,c.p.id];toast(t('t_stole',num(me.bag.length)),'t')}
+  else if(c.k==='deliver'){me.banked=[...me.banked,...me.bag];me.bag.forEach(i=>banked.add(i));me.bag=[];toast(t('t_delivered'),'t')}
+  else if(c.k==='free'){me.fr++;toast(t('t_freed'),'t')}
   sendPresence(true);
 }
-function tap(c){const t=performance.now();
+function tap(c){const tm=performance.now();
   switch(c.k){
-  case'arrest':if(t<arrCool)return;arrCool=t+900;me.yaw=Math.atan2(c.tg.x-me.x,c.tg.z-me.z);me.actUntil=t+600;
-    if(c.tg.t==='p'){me.ar={...me.ar,[c.tg.peer]:(me.ar[c.tg.peer]|0)+1};toast('مسكت حرامي! اتبعت على السجن','g')}
-    else{me.st++;me.wr={i:c.tg.i,k:me.st};npcs[c.tg.i].angry=t+3500;stunUntil=t+3000;toast(me.st>=3?'تالت غلطة!':'ده زائر بريء! غلطة '+ar(me.st)+' من ٣','r')}
+  case'arrest':if(tm<arrCool)return;arrCool=tm+900;me.yaw=Math.atan2(c.tg.x-me.x,c.tg.z-me.z);me.actUntil=tm+600;
+    if(c.tg.t==='p'){me.ar={...me.ar,[c.tg.peer]:(me.ar[c.tg.peer]|0)+1};toast(t('t_gotThief'),'g')}
+    else{me.st++;me.wr={i:c.tg.i,k:me.st};npcs[c.tg.i].angry=tm+3500;stunUntil=tm+3000;toast(t('t_wrong',num(me.st),num(R.cfg.st)),'r')}
     sendPresence(true);break;
   case'sit':me.seat=c.seat;me.x=c.seat.x;me.z=c.seat.z;me.yaw=c.seat.yaw;me.pose=2;break;
   case'stand':standUp();break;
@@ -623,7 +775,7 @@ function tap(c){const t=performance.now();
 }
 function movePlayer(dt,frozen){
   const stunned=myRole==='guard'&&performance.now()<stunUntil;
-  if(!frozen&&!stunned&&phase!=='end'&&inp.mag>0.1&&!holdId){
+  if(!frozen&&!stunned&&phase!=='end'&&inp.mag>0.1&&!holdId&&!modalOpen()){
     if(me.pose===2)standUp();me.pose=0;
     const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-fz,rz=fx;
     let dx=fx*inp.iy+rx*inp.ix,dz=fz*inp.iy+rz*inp.ix;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
@@ -635,26 +787,26 @@ function movePlayer(dt,frozen){
 
 /* ---------- bot guard (solo) ---------- */
 function botTick(dt,T){
-  const d=dst(bot,me);const susp=me.spd>2.3||me.holdPose===3||me.holdPose===4;
-  const see=!me.jailed&&d<11&&los(bot.x,bot.z,me.x,me.z);
-  if(bot.mode==='p'){if(see&&susp&&nowS()>R.st){bot.mode='c';bot.lost=0;bot.calm=0;bot.rp=0;bot.tx=me.x;bot.tz=me.z;toast('الأمن شافك! اهرب واندمج وسط الزوار','r')}}
+  const B=BOT[R.cfg.bot]||BOT.n;const d=dst(bot,me);const susp=me.spd>2.3||me.holdPose===3||me.holdPose===4;
+  const see=!me.jailed&&d<B.see&&los(bot.x,bot.z,me.x,me.z);
+  if(bot.mode==='p'){if(see&&susp&&nowS()>R.st){bot.mode='c';bot.lost=0;bot.calm=0;bot.rp=0;bot.tx=me.x;bot.tz=me.z;toast(t('t_botSaw'),'r')}}
   else{if(see){bot.lost=0;bot.tx=me.x;bot.tz=me.z;bot.calm=(!susp&&d>3.5)?bot.calm+dt:0}else bot.lost+=dt;
-    if(bot.lost>3.5||bot.calm>2.5){bot.mode='p';bot.path=[];bot.wait=1.5;toast('الأمن تاه منك','t')}}
-  const speed=bot.mode==='c'?3.25:1.7;
+    if(bot.lost>B.lost||bot.calm>2.5){bot.mode='p';bot.path=[];bot.wait=1.5;toast(t('t_botLost'),'t')}}
+  const speed=bot.mode==='c'?B.ch:1.7;
   if(bot.mode==='c'){bot.rp-=dt;if(bot.rp<=0){bot.rp=0.5;bot.path=pathPts({x:bot.x,z:bot.z,rm:roomAt(bot.x,bot.z)},{x:bot.tx,z:bot.tz,rm:roomAt(bot.tx,bot.tz)})}}
   else if(!bot.path.length){bot.wait-=dt;if(bot.wait<=0){const p=spotsG[(Math.random()*spotsG.length)|0];const sp=paintSpot(p,Math.random);bot.path=pathPts({x:bot.x,z:bot.z,rm:roomAt(bot.x,bot.z)},{x:sp.x,z:sp.z,rm:p.rm});bot.wait=1+Math.random()*3}}
   let moved=0;
   if(bot.path.length&&nowS()>R.st){const q=bot.path[0];const dx=q.x-bot.x,dz=q.z-bot.z,l=Math.hypot(dx,dz);if(l<0.2)bot.path.shift();else{const st=Math.min(l,speed*dt);bot.x+=dx/l*st;bot.z+=dz/l*st;bot.yaw=angLerp(bot.yaw,Math.atan2(dx,dz),Math.min(1,dt*10));moved=st/dt}}
   collide(bot,0.34,false);bot.spd=moved;
   if(bot.mode==='c'&&!me.jailed&&d<1.15){goJail();bot.mode='p';bot.path=[];bot.wait=2;bot.grab=performance.now()+700}
-  const c=bot.ch;c.root.position.set(bot.x,0,bot.z);c.root.rotation.y=bot.yaw;c.phase+=dt*bot.spd*4.2;anim(c,bot.spd/1.65,performance.now()<bot.grab?6:0,T);
+  const c=bot.ch;c.root.position.set(bot.x,0,bot.z);c.root.rotation.y=bot.yaw;c.phase+=dt*bot.spd*4.2;anim(c,bot.spd/1.65,performance.now()<bot.grab?6:0,T,dt);
 }
 
 /* ---------- remotes ---------- */
-function tagFor(p){const nm=String(p.presence.n||'').slice(0,16);
+function tagFor(p){const nm=cleanName(p.presence.n);
   if(phase!=='play'||!R||R.solo)return{t:nm,c:'#1c1530'};
-  if(myRole==='spec')return p.peer===R.g?{t:'الأمن · '+nm,c:'#b8860b'}:{t:nm,c:'#1c1530'};
-  if(myRole==='thief')return p.peer===R.g?{t:'الأمن',c:'#b8860b'}:{t:nm,c:'#13959b'};
+  if(myRole==='spec')return p.peer===R.g?{t:t('guardTag')+' · '+nm,c:'#b8860b'}:{t:nm,c:'#1c1530'};
+  if(myRole==='thief'){if(p.peer===R.g)return{t:t('guardTag'),c:'#b8860b'};return R.cfg.tags?{t:nm,c:'#13959b'}:null}
   return null}
 function updRemotes(dt,ps,T){
   const seen=new Set();
@@ -663,57 +815,58 @@ function updRemotes(dt,ps,T){
     if(phase==='play'&&R){if(R.solo)continue;if(!(inRound(p)&&(p.peer===R.g||R.th.includes(p.peer))))continue}else if(pr.rd)continue;
     seen.add(p.peer);const isG=phase==='play'&&R&&p.peer===R.g;const key=(isG?'G':'L')+(pr.lk|0);
     let r=remotes.get(p.peer);
-    if(!r||r.key!==key){if(r)scene.remove(r.ch.root);const ch=makeChar(isG?GUARD:playerLook(pr.lk|0));scene.add(ch.root);r={ch,key,x:pr.x,z:pr.z,yaw:pr.y||0,spd:0};remotes.set(p.peer,r)}
+    if(!r||r.key!==key){if(r)disposeChar(r.ch);const ch=makeChar(isG?GUARD:playerLook(pr.lk|0));scene.add(ch.root);r={ch,key,x:pr.x,z:pr.z,yaw:pr.y||0,spd:0};remotes.set(p.peer,r)}
     const k=Math.min(1,dt*10);const ox=r.x,oz=r.z;
     if(Math.hypot(pr.x-r.x,pr.z-r.z)>6){r.x=pr.x;r.z=pr.z}else{r.x+=(pr.x-r.x)*k;r.z+=(pr.z-r.z)*k}
     const v=Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3);r.spd+=(Math.min(v,4.5)-r.spd)*Math.min(1,dt*8);
     r.yaw=angLerp(r.yaw,typeof pr.y==='number'?pr.y:r.yaw,k);
     const c=r.ch;c.root.position.set(r.x,0,r.z);c.root.rotation.y=r.yaw;c.tube.visible=!!pr.c;
-    const pose=pr.a|0;c.phase+=dt*(r.spd>0.15?r.spd:0)*4.2;anim(c,r.spd>0.15?r.spd/1.65:0,pose,T);
+    const mv=r.spd>0.15;c.phase+=dt*(mv?r.spd:0)*4.2;anim(c,mv?r.spd/1.65:0,pr.a|0,T,dt);
     setTag(c,tagFor(p));
   }
-  for(const[k,r]of remotes)if(!seen.has(k)){scene.remove(r.ch.root);remotes.delete(k)}
+  for(const[k,r]of remotes)if(!seen.has(k)){disposeChar(r.ch);remotes.delete(k)}
 }
 
 /* ---------- game logic ---------- */
 function gameTick(dt,ps){
   if(phase!=='play'||!R)return;
-  const el=(nowS()-R.st)/1000;
+  const el=(nowS()-R.st)/1000,C=R.cfg;
   const th=roundThieves(ps);const gp=ps.find(p=>!p.sameTab&&p.peer===R.g&&inRound(p));
   if(!R.solo){
     for(const p of ps){if(!inRound(p))continue;(p.presence.bk||[]).forEach(i=>banked.add(i|0));
       if(p.peer===hostPeer&&p.presence.rnd&&p.presence.rnd.id===R.id)(p.presence.agg||[]).forEach(i=>banked.add(i|0))}
     if(gp){seenSt=Math.max(seenSt,gp.presence.st|0);
       const arr=gp.presence.ar||{};let sum=0;for(const k in arr)sum+=arr[k]|0;
-      if(sum>arrSum){if(myRole!=='guard'&&!(myRole==='thief'&&(arr[myPeer]|0)>me.arH))toast('الأمن قبض على حرامي!','r');arrSum=sum}
+      if(sum>arrSum){if(myRole!=='guard'&&!(myRole==='thief'&&(arr[myPeer]|0)>me.arH))toast(t('t_guardCaught'),'r');arrSum=sum}
       if(myRole==='thief'&&!me.jailed&&(arr[myPeer]|0)>me.arH){me.arH=arr[myPeer]|0;goJail();sendPresence(true)}
       else if(myRole==='thief')me.arH=Math.max(me.arH,arr[myPeer]|0);
-      const wr=gp.presence.wr;if(wr&&(wr.k|0)>lastWrK){lastWrK=wr.k|0;const n=npcs[wr.i|0];if(n)n.angry=performance.now()+3500;if(myRole!=='guard')toast('الأمن مسك زائر بريء! ('+ar(lastWrK)+' من ٣)','t')}
+      const wr=gp.presence.wr;if(wr&&(wr.k|0)>lastWrK){lastWrK=wr.k|0;const n=npcs[wr.i|0];if(n)n.angry=performance.now()+3500;if(myRole!=='guard')toast(t('t_guardWrong',num(lastWrK),num(C.st)),'t')}
     }
-    let fs=0;th.forEach(p=>fs+=p.presence.fr|0);if(fs>frSum){if(myRole==='guard')toast('الحرامية فتحوا السجن!','r');frSum=fs}
-    if(myRole==='thief'&&me.jailed){for(const p of th)if((p.presence.fr|0)>(me.frSnap[p.peer]|0)){me.jailed=false;me.pose=0;me.x=gate.x+(Math.random()-0.5)*2;me.z=gate.z+0.8;toast('اتفكيت! اهرب واندمج تاني','t');sendPresence(true);break}}
+    let fs=0;th.forEach(p=>fs+=p.presence.fr|0);if(fs>frSum){if(myRole==='guard')toast(t('t_jailOpened'),'r');frSum=fs}
+    if(myRole==='thief'&&me.jailed&&C.jb){for(const p of th)if((p.presence.fr|0)>(me.frSnap[p.peer]|0)){me.jailed=false;me.pose=0;me.x=gate.x+(Math.random()-0.5)*2;me.z=gate.z+0.8;toast(t('t_free'),'t');sendPresence(true);break}}
     guardMiss=(myRole!=='guard'&&!gp&&el>0)?guardMiss+dt:0;
     thiefMiss=(th.length+(myRole==='thief'?1:0)===0&&el>0)?thiefMiss+dt:0;
   }
   me.banked.forEach(i=>banked.add(i));
-  if(banked.size>bankN){if(el>-1)toast((myRole==='guard'?'الحرامية هرّبوا لوحة! ':'لوحة اتهربت! ')+ar(banked.size)+' من '+ar(R.need),myRole==='guard'?'r':'t');bankN=banked.size}
+  if(banked.size>bankN){toast(t(myRole==='guard'?'t_bankG':'t_bankT',num(banked.size),num(C.need)),myRole==='guard'?'r':'t');bankN=banked.size}
   gone=new Set(banked);me.bag.forEach(i=>gone.add(i));th.forEach(p=>(p.presence.bag||[]).forEach(i=>gone.add(i|0)));
   const gk=[...gone].sort((a,b)=>a-b).join(',');
-  if(gk!==goneKey){if(goneKey!=='x'&&myRole==='guard'){const prev=new Set(goneKey?goneKey.split(',').map(Number):[]);for(const id of gone)if(!prev.has(id)&&paintings[id])toast('لوحة دهبي اختفت من '+paintings[id].rm.name+'!','r')}
+  if(gk!==goneKey){if(goneKey!=='x'&&myRole==='guard'){const prev=new Set(goneKey?goneKey.split(',').map(Number):[]);for(const id of gone)if(!prev.has(id)&&paintings[id])toast(t('t_missing',roomName(paintings[id].rm)),'r')}
     goneKey=gk;paintings.forEach(p=>{const g=gone.has(p.id);p.cn.visible=!g;p.em.visible=g})}
   if(!result&&el>=0){
     let cand=null;
-    if(banked.size>=R.need)cand={w:'t',why:'الحرامية هرّبوا '+ar(banked.size)+' لوح للعربية'};
-    else if(curSt()>=3)cand={w:'t',why:'الأمن قبض على ٣ زوار أبرياء'};
-    else if(R.solo){if(me.jailed)cand={w:'g',why:'الأمن الآلي قبض عليك'};else if(el>=R.dur)cand={w:'g',why:'الوقت خلص'}}
-    else if(guardMiss>4)cand={w:'t',why:'الأمن ساب اللعبة'};
+    if(banked.size>=C.need)cand={w:'t',r:'bank',n:banked.size};
+    else if(curSt()>=C.st)cand={w:'t',r:'strikes',n:curSt()};
+    else if(R.solo){if(me.jailed)cand={w:'g',r:'bot'};else if(el>=C.dur)cand={w:'g',r:'time'}}
+    else if(guardMiss>4)cand={w:'t',r:'gLeft'};
     else{const all=th.map(p=>!!p.presence.jl);if(myRole==='thief')all.push(me.jailed);
-      if(all.length&&all.every(Boolean))cand={w:'g',why:'كل الحرامية اتحبسوا'};
-      else if(thiefMiss>4)cand={w:'g',why:'الحرامية سابوا اللعبة'};
-      else if(el>=R.dur)cand={w:'g',why:'الوقت خلص قبل ما الحرامية يكمّلوا'}}
+      if(all.length&&all.every(Boolean))cand={w:'g',r:'jailed'};
+      else if(thiefMiss>4)cand={w:'g',r:'tLeft'};
+      else if(el>=C.dur)cand={w:'g',r:'time'}}
     const hp=ps.find(p=>p.peer===hostPeer&&!p.sameTab);const hr=hp&&hp.presence.res;
+    const okR=['bank','strikes','bot','time','gLeft','tLeft','jailed'];
     if(R.solo||isHost())result=cand;
-    else if(hr&&hr.id===R.id)result={w:hr.w==='t'?'t':'g',why:String(hr.why||'').slice(0,80)};
+    else if(hr&&hr.id===R.id)result={w:hr.w==='t'?'t':'g',r:okR.includes(hr.r)?hr.r:'time',n:hr.n|0};
     else if(cand){const hostIn=hp&&inRound(hp);candT+=dt;if(!hostIn||candT>2.5)result=cand}
     else candT=0;
     if(result){sendPresence(true);showEnd()}
@@ -723,21 +876,22 @@ function gameTick(dt,ps){
 /* ---------- HUD ---------- */
 function hud(){
   if(phase==='play'&&R){
-    const pre=nowS()<R.st;const el=(nowS()-R.st)/1000;const rem=R.dur-el;
-    const ht=$('hTime');ht.textContent=pre?fmt(R.dur):fmt(rem);ht.classList.toggle('low',!pre&&rem<30);
-    $('hScore').textContent='اللوح: '+ar(banked.size)+' / '+ar(R.need);
-    const hsx=$('hStr');hsx.hidden=!!R.solo;if(!R.solo){const n=curSt();hsx.innerHTML='';hsx.append('غلطات الأمن ');for(let i=0;i<3;i++){const b=document.createElement('b');if(i<n)b.className='x';hsx.append(b)}}
+    const C=R.cfg,pre=nowS()<R.st,el=(nowS()-R.st)/1000,rem=C.dur-el;
+    const ht=$('hTime');ht.textContent=pre?fmt(C.dur):fmt(rem);ht.classList.toggle('low',!pre&&rem<30);
+    $('hScore').textContent=t('paintings',banked.size,C.need);
+    const hsx=$('hStr');hsx.hidden=!!R.solo;if(!R.solo){const n=curSt(),k=n+'/'+C.st+lang;if(hsx.dataset.k!==k){hsx.dataset.k=k;hsx.textContent=t('mistakes');for(let i=0;i<C.st;i++){const b=document.createElement('b');if(i<n)b.className='x';hsx.append(b)}}}
     const c=$('center');
-    if(pre||el<1.2){c.hidden=false;const big=$('cBig');
+    if((pre||el<1.2)&&phase==='play'){c.hidden=false;const big=$('cBig');
       big.className='h '+(myRole==='thief'?'t':myRole==='guard'?'g':'');
-      big.textContent=myRole==='thief'?'انت حرامي':myRole==='guard'?'انت الأمن':'بتتفرج';
-      $('cSmall').textContent=myRole==='thief'?(R.solo?'اندمج وسط الزوار واسرق ٣ لوح بروازها دهبي. في أمن آلي بيلف — لو شافك بتجري أو بتسرق هيجري وراك.':'اندمج وسط الزوار. اسرق اللوح اللي بروازها دهبي ووديها للعربية في الجراج. متجريش قدام الأمن!'):myRole==='guard'?'الحرامية شكلهم زي الزوار بالظبط. راقب مين بيجري أو بيلمس اللوح الدهبي واقبض عليه. ٣ غلطات وتخسر.':'الجولة دي شغالة — هتلعب في اللي بعدها.';
-      $('cNum').textContent=pre?ar(Math.ceil((R.st-nowS())/1000)):'يلا!'}
+      big.textContent=t(myRole==='thief'?'roleT':myRole==='guard'?'roleG':'roleS');
+      $('cSmall').textContent=myRole==='thief'?t(R.solo?'descTSolo':'descT'):myRole==='guard'?t('descG',num(C.st)):t('descS');
+      $('cRules').textContent=t('rules',C.need,C.dur/60);
+      $('cNum').textContent=pre?num(Math.ceil((R.st-nowS())/1000)):t('go')}
     else c.hidden=true;
     if(myRole==='thief')renderSlots();
   }else $('center').hidden=true;
   const pr=$('prompt');
-  if(ctx&&ctx.txt&&phase!=='end'){pr.hidden=false;$('pTxt').textContent=ctx.txt;const act=!!(ctx.hold||['arrest','sit','stand','look','unlook'].includes(ctx.k));$('pKey').hidden=isTouch||!act;$('pKey').textContent=ctx.hold?'E مطوّل':'E';
+  if(ctx&&ctx.txt&&phase!=='end'&&!modalOpen()){pr.hidden=false;$('pTxt').textContent=ctx.txt;const act=!!(ctx.hold||['arrest','sit','stand','look','unlook'].includes(ctx.k));$('pKey').hidden=isTouch||!act;$('pKey').textContent=ctx.hold?t('hold'):'E';
     const bar=$('pBar');bar.hidden=!ctx.hold;if(ctx.hold)bar.firstChild.style.width=Math.round(100*clamp(holdT/ctx.hold,0,1))+'%';
     if(isTouch){const ba=$('bAct');ba.textContent=act?ctx.txt:'E';ba.disabled=!act}}
   else{pr.hidden=true;if(isTouch){$('bAct').textContent='E';$('bAct').disabled=false}}
@@ -754,22 +908,22 @@ function updCam(){
 
 /* ---------- loop ---------- */
 let last=performance.now(),panelTick=0;
-function frame(t){
-  const dt=Math.min(0.1,(t-last)/1000);last=t;
-  try{update(dt,t)}catch(err){console.error(err)}
+function frame(tm){
+  const dt=Math.min(0.1,(tm-last)/1000);last=tm;
+  try{update(dt,tm)}catch(err){console.error(err)}
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 function update(dt,tms){
   const T=nowS()/1000;const ps=room?room.peers():[];
-  netTick(ps,dt);readInput(dt);
+  netTick(ps);readInput(dt);
   const pre=phase==='play'&&R&&nowS()<R.st;
   ctx=pre?null:getCtx(ps);
   handleActions(dt);movePlayer(dt,pre);
-  for(const n of npcs){const s=npcAt(n,T);n.x=s[0];n.z=s[1];const c=n.ch;c.root.position.set(s[0],0,s[1]);n.yaw=angLerp(n.yaw,s[2],Math.min(1,dt*8));c.root.rotation.y=n.yaw;
-    let pose=s[3],spd=s[4]?n.sp/1.65:0;if(s[4])c.phase+=dt*n.sp*4.2;const an=tms<n.angry;if(an){pose=8;spd=0}n.bub.visible=an;anim(c,spd,pose,T+n.i)}
+  for(const n of npcs){if(n.i>=npcCount)continue;const s=npcAt(n,T);n.x=s[0];n.z=s[1];const c=n.ch;c.root.position.set(s[0],0,s[1]);n.yaw=angLerp(n.yaw,s[2],Math.min(1,dt*8));c.root.rotation.y=n.yaw;
+    let pose=s[3],spd=s[4]?n.sp/1.65:0;if(s[4])c.phase+=dt*n.sp*4.2;const an=tms<n.angry;if(an){pose=8;spd=0}n.bub.visible=an;anim(c,spd,pose,T+n.i,dt)}
   if(phase==='play'&&R&&R.solo&&bot.ch)botTick(dt,T);
   updRemotes(dt,ps,T);
-  const c=me.ch;c.root.position.set(me.x,0,me.z);c.root.rotation.y=me.yaw;c.tube.visible=me.bag.length>0;c.phase+=dt*me.spd*4.2;anim(c,me.spd/1.65,poseNow(),T);
+  const c=me.ch;c.root.position.set(me.x,0,me.z);c.root.rotation.y=me.yaw;c.tube.visible=me.bag.length>0;c.phase+=dt*me.spd*4.2;anim(c,me.spd/1.65,poseNow(),T,dt);
   if(ctx&&ctx.k==='arrest'){ring.visible=true;ring.position.x=ctx.tg.x;ring.position.z=ctx.tg.z}else ring.visible=false;
   gameTick(dt,ps);hud();updCam();sendPresence(false);
   panelTick-=dt;if(panelTick<=0){panelTick=0.5;if(phase==='lobby')refreshPanel()}
@@ -790,12 +944,13 @@ setInterval(()=>{
   else if(NET.hubConn&&NET.hubConn.open&&NET.dirty){try{NET.hubConn.send({t:'p',p:NET.mine})}catch(e){}NET.dirty=false}
   netRebuild();
 },100);
-function errText(e){const t=e&&e.type;return t==='peer-unavailable'?'الكود ده مش موجود أو الأوضة اتقفلت.':t==='browser-incompatible'?'المتصفح ده مش بيدعم اللعب الجماعي (WebRTC).':(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')?'مشكلة في الوصول لسيرفر الاتصال. جرّب تاني.':'حصل خطأ في الاتصال. جرّب تاني.'}
+function errKey(e){const k=e&&e.type;return k==='peer-unavailable'?'errCode':k==='browser-incompatible'?'errBrowser':(k==='network'||k==='server-error'||k==='socket-error'||k==='socket-closed')?'errNet':'errGen'}
 function netLeave(){const p=NET.peer;NET.peer=null;if(p)try{p.destroy()}catch(e){}NET.conns.clear();NET.others.clear();NET.hubConn=null;NET.code=null;NET.hub=false;NET.myId=null;room=null;myPeer=null;connected=false;netRebuild()}
-function netFail(msg){const inGame=phase==='play'&&R&&!R.solo;netLeave();netState='off';netMsg=msg;toast(msg,'r');if(inGame||phase==='end')toLobby();refreshPanel(true)}
+function netFail(key){const inGame=phase==='play'&&R&&!R.solo;netLeave();netState='off';netMsg=key;toast(t(key),'r');if(inGame||phase==='end')toLobby();refreshPanel(true)}
 function netReady(){room=netRoom;myPeer=NET.myId;connected=true;netState='ok';NET.dirty=true;netRebuild();sendPresence(true);refreshPanel(true)}
+function noLib(){netState='off';netMsg='errLib';refreshPanel(true)}
 function netHost(){
-  if(!window.Peer){netState='off';netMsg='ماقدرتش أحمّل مكتبة الاتصال. اتأكد من النت وافتح الصفحة تاني.';refreshPanel(true);return}
+  if(!window.Peer){noLib();return}
   netLeave();const code=genCode();const peer=new Peer(HUBP+code,{debug:0});NET.peer=peer;NET.hub=true;NET.code=code;netState='connecting';refreshPanel(true);
   peer.on('open',id=>{if(NET.peer!==peer)return;NET.myId=id;netReady()});
   peer.on('connection',c=>{if(NET.peer!==peer)return;
@@ -804,33 +959,67 @@ function netHost(){
     c.on('data',d=>{if(NET.peer===peer&&d&&d.t==='p'&&okObj(d.p)&&JSON.stringify(d.p).length<6000)setOther(c.peer,d.p)});
     c.on('close',()=>{NET.conns.delete(c.peer);NET.others.delete(c.peer)});c.on('error',()=>{});
   });
-  peer.on('error',e=>{if(NET.peer!==peer)return;if(e&&e.type==='unavailable-id'){netHost();return}if(e&&e.type==='peer-unavailable')return;netFail(errText(e))});
+  peer.on('error',e=>{if(NET.peer!==peer)return;if(e&&e.type==='unavailable-id'){netHost();return}if(e&&e.type==='peer-unavailable')return;netFail(errKey(e))});
   peer.on('disconnected',()=>{if(NET.peer===peer)try{peer.reconnect()}catch(e){}});
 }
 function netJoin(raw){
-  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){toast('اكتب كود الأوضة','r');return}
-  if(!window.Peer){netState='off';netMsg='ماقدرتش أحمّل مكتبة الاتصال. اتأكد من النت وافتح الصفحة تاني.';refreshPanel(true);return}
+  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){toast(t('typeCode'),'r');return}
+  if(!window.Peer){noLib();return}
   netLeave();const peer=new Peer({debug:0});NET.peer=peer;NET.hub=false;NET.code=code;netState='connecting';refreshPanel(true);
   peer.on('open',id=>{if(NET.peer!==peer)return;NET.myId=id;
     const c=peer.connect(HUBP+code,{reliable:true,serialization:'json'});NET.hubConn=c;
-    const to=setTimeout(()=>{if(NET.peer===peer&&!c.open)netFail('ماقدرتش أوصل للأوضة. اتأكد من الكود.')},15000);
+    const to=setTimeout(()=>{if(NET.peer===peer&&!c.open)netFail('errTimeout')},15000);
     c.on('open',()=>{clearTimeout(to);if(NET.peer===peer)netReady()});
-    c.on('data',d=>{if(NET.peer!==peer||!d)return;if(d.t==='full'){netFail('الأوضة مليانة (٨ لاعيبة).');return}
+    c.on('data',d=>{if(NET.peer!==peer||!d)return;if(d.t==='full'){netFail('errFull');return}
       if(d.t==='s'&&okObj(d.all)){const seen=new Set();for(const k in d.all){if(k===NET.myId)continue;const p=d.all[k];if(okObj(p)){setOther(k,p);seen.add(k)}}for(const k of[...NET.others.keys()])if(!seen.has(k))NET.others.delete(k)}});
-    c.on('close',()=>{if(NET.peer===peer)netFail('الهوست قفل الأوضة أو النت فصل.')});c.on('error',()=>{});
+    c.on('close',()=>{if(NET.peer===peer)netFail('errHostLeft')});c.on('error',()=>{});
   });
-  peer.on('error',e=>{if(NET.peer===peer)netFail(errText(e))});
+  peer.on('error',e=>{if(NET.peer===peer)netFail(errKey(e))});
 }
 $('bHost').addEventListener('click',netHost);
 $('bJoin').addEventListener('click',()=>netJoin($('code').value));
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('code').value)});
 $('bLeave').addEventListener('click',()=>{if(phase==='play'&&R&&!R.solo)toLobby();netLeave();netState='idle';refreshPanel(true)});
 $('bCopy').addEventListener('click',()=>{const c=NET.code;if(!c)return;const link=/^https?:/.test(location.protocol)?location.origin+location.pathname+'?room='+c:c;
-  const done=()=>toast('اتنسخ! ابعته لصحابك','t');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,()=>toast(link,'g'));else toast(link,'g')});
+  const done=()=>toast(t('copied'),'t');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,()=>toast(link,'g'));else toast(link,'g')});
 addEventListener('pagehide',()=>{if(NET.peer)try{NET.peer.destroy()}catch(e){}});
-{const q=new URLSearchParams(location.search).get('room');if(q){$('code').value=q.toUpperCase().slice(0,6);setTimeout(()=>netJoin(q),400)}}
-ui();refreshPanel(true);camYaw=me.yaw;requestAnimationFrame(frame);
 
+/* ---------- language, preferences, welcome ---------- */
+function buildHow(){const ul=$('howList');ul.textContent='';for(const s of t('how')){const li=document.createElement('li');li.textContent=s;ul.append(li)}}
+function buildPrefs(){$('sens').value=String(prefs.sens);const g=$('gfx');g.textContent='';for(const[v,k]of[['h','gfxH'],['l','gfxL']]){const o=document.createElement('option');o.value=v;o.textContent=t(k);g.append(o)}g.value=prefs.gfx}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=t(e.dataset.tp)});
+  document.querySelectorAll('[data-ta]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ta))});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  $('bLang').textContent=lang==='ar'?'EN':'ع';$('bLang').setAttribute('aria-label',lang==='ar'?'English':'العربية');
+  buildHow();buildCfg();buildPrefs();signs.forEach(d=>d());$('hStr').dataset.k='';slotKey='-';
+  for(const r of remotes.values())r.ch.tagKey+='~';
+  ui();if(phase==='end')renderEnd();
+}
+function setLang(l){if(l!==lang&&L[l]){lang=l;LS.lang=l;saveLS();applyLang()}else{LS.lang=l;saveLS()}}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+$('bLang').addEventListener('click',()=>setLang(lang==='ar'?'en':'ar'));
+function openPrefs(){buildPrefs();$('prefs').hidden=false;$('veil').hidden=false;$('prefsDone').focus()}
+function closePrefs(){$('prefs').hidden=true;$('veil').hidden=!!$('welcome').hidden;ui()}
+$('bPrefs').addEventListener('click',openPrefs);$('bPrefs2').addEventListener('click',openPrefs);$('prefsDone').addEventListener('click',closePrefs);
+$('veil').addEventListener('click',()=>{if(!$('prefs').hidden)closePrefs()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('prefs').hidden)closePrefs()});
+$('sens').addEventListener('input',e=>{prefs.sens=clamp(+e.target.value||1,0.4,2.2);LS.sens=prefs.sens;saveLS()});
+$('gfx').addEventListener('change',e=>{prefs.gfx=e.target.value==='l'?'l':'h';LS.gfx=prefs.gfx;saveLS();renderer.setPixelRatio(PR());resize();
+  const all=[me.ch,bot.ch,...npcs.map(n=>n.ch),...[...remotes.values()].map(r=>r.ch)];all.forEach(c=>{if(c)setOutline(c)})});
+function finishWelcome(){const v=cleanName($('wName').value);if(v.length<2){$('wErr').textContent=t('nameShort');$('wName').focus();return}
+  myName=v;LS.name=v;saveLS();$('name').value=v;$('welcome').hidden=true;$('veil').hidden=true;ui();sendPresence(true);
+  const q=new URLSearchParams(location.search).get('room');if(q&&!NET.peer){$('code').value=q.toUpperCase().slice(0,6);netJoin(q)}}
+$('wGo').addEventListener('click',finishWelcome);
+$('wName').addEventListener('keydown',e=>{if(e.key==='Enter')finishWelcome()});
+$('wName').addEventListener('input',()=>{$('wErr').textContent=''});
+
+/* ---------- start ---------- */
+applyLang();camYaw=me.yaw;requestAnimationFrame(frame);
+if(myName.length<2){$('welcome').hidden=false;$('veil').hidden=false;$('wName').value='';ui();setTimeout(()=>$('wName').focus(),50)}
+else{const q=new URLSearchParams(location.search).get('room');if(q){$('code').value=q.toUpperCase().slice(0,6);setTimeout(()=>netJoin(q),400)}}
 })();
 </script>
 </body>
