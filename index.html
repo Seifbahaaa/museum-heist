@@ -195,7 +195,7 @@ details li{margin-bottom:4px}
 <div id="endCard" class="card" hidden><div class="h" id="eTitle"></div><p id="eWhy"></p><p id="eStats"></p><button id="bBack"></button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (function(){
 const $=i=>document.getElementById(i);
@@ -948,52 +948,63 @@ function update(dt,tms){
   panelTick-=dt;if(panelTick<=0){panelTick=0.5;if(phase==='lobby')refreshPanel()}
 }
 
-/* ---------- PeerJS networking (host = hub, star topology) ---------- */
-const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',HUBP='museum-heist-v1-';
-const genCode=()=>Array.from({length:5},()=>CODE_CH[(Math.random()*CODE_CH.length)|0]).join('');
-const NET={peer:null,hub:false,code:null,myId:null,conns:new Map(),hubConn:null,others:new Map(),mine:{},snap:Object.freeze([]),dirty:true};
+/* ---------- networking: relay through a public MQTT broker (works on any network) ---------- */
+const CODE_CH='ABCDEFGJKLMNPQRSTUVWXYZ23456789';
+const BROKERS={E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt'};
+const brokerOf=code=>code[0]==='H'?'H':'E';
+const genCode=b=>(b==='H'?'H':CODE_CH[(Math.random()*CODE_CH.length)|0])+Array.from({length:4},()=>CODE_CH[(Math.random()*CODE_CH.length)|0]).join('');
+const rid=()=>Array.from({length:10},()=>'abcdefghijkmnpqrstuvwxyz23456789'[(Math.random()*32)|0]).join('');
+const NET={cli:null,hub:false,code:null,myId:null,base:'',others:new Map(),mine:{},snap:Object.freeze([]),dirty:true,lastPub:0,ready:false,gen:0};
+// kept for code that checks NET.peer
+Object.defineProperty(NET,'peer',{get(){return NET.cli}});
 function netRebuild(){const self={peer:NET.myId||'me',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:NET.mine,updatedAt:Date.now()};
   NET.snap=Object.freeze([self,...[...NET.others].map(([id,o])=>({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:o.p,updatedAt:o.u}))])}
-function setOther(id,p){const o=NET.others.get(id);if(!o||o.p.t!==p.t)NET.others.set(id,{p,u:Date.now()})}
+function setOther(id,p){const o=NET.others.get(id);if(!o||o.p.t!==p.t)NET.others.set(id,{p,u:Date.now(),seen:Date.now()});else o.seen=Date.now()}
 const okObj=p=>p&&typeof p==='object'&&!Array.isArray(p);
 const netRoom={presence:async p=>{for(const k in p){if(p[k]===null)delete NET.mine[k];else NET.mine[k]=p[k]}NET.dirty=true},peers:()=>NET.snap};
+function pub(force){const c=NET.cli;if(!c||!c.connected||!NET.ready)return;const now=Date.now();if(!force&&!(NET.dirty&&now-NET.lastPub>=110)&&now-NET.lastPub<1000)return;
+  NET.dirty=false;NET.lastPub=now;try{c.publish(NET.base+'p/'+NET.myId,JSON.stringify(NET.mine),{qos:0})}catch(e){}}
 setInterval(()=>{
-  if(!NET.peer)return;
-  if(NET.hub){const all={};if(NET.myId)all[NET.myId]=NET.mine;for(const[id,o]of NET.others)all[id]=o.p;const msg={t:'s',all};for(const c of NET.conns.values())if(c.open)try{c.send(msg)}catch(e){}}
-  else if(NET.hubConn&&NET.hubConn.open&&NET.dirty){try{NET.hubConn.send({t:'p',p:NET.mine})}catch(e){}NET.dirty=false}
+  if(!NET.cli)return;pub(false);
+  const now=Date.now();for(const[id,o]of NET.others)if(now-o.seen>7000)NET.others.delete(id);
+  if(NET.ready&&!NET.hub&&![...NET.others.values()].some(o=>o.p.j===1)){if(!NET.hostGone)NET.hostGone=now;else if(now-NET.hostGone>2500)netFail('errHostLeft')}else NET.hostGone=0;
   netRebuild();
-},100);
-function errKey(e){const k=e&&e.type;return k==='peer-unavailable'?'errCode':k==='browser-incompatible'?'errBrowser':(k==='network'||k==='server-error'||k==='socket-error'||k==='socket-closed')?'errNet':'errGen'}
-function netLeave(){const p=NET.peer;NET.peer=null;if(p)try{p.destroy()}catch(e){}NET.conns.clear();NET.others.clear();NET.hubConn=null;NET.code=null;NET.hub=false;NET.myId=null;room=null;myPeer=null;connected=false;netRebuild()}
+},50);
+function netLeave(){const c=NET.cli;NET.gen++;NET.cli=null;NET.ready=false;NET.hostGone=0;
+  if(c){try{if(c.connected&&NET.myId)c.publish(NET.base+'p/'+NET.myId,'{"bye":1}',{qos:0})}catch(e){}setTimeout(()=>{try{c.end(true)}catch(e){}},150)}
+  NET.others.clear();NET.code=null;NET.hub=false;NET.myId=null;room=null;myPeer=null;connected=false;netRebuild()}
 function netFail(key){const inGame=phase==='play'&&R&&!R.solo;netLeave();netState='off';netMsg=key;toast(t(key),'r');if(inGame||phase==='end')toLobby();refreshPanel(true)}
-function netReady(){room=netRoom;myPeer=NET.myId;connected=true;netState='ok';NET.dirty=true;netRebuild();sendPresence(true);refreshPanel(true)}
+function netReady(){NET.ready=true;room=netRoom;myPeer=NET.myId;connected=true;netState='ok';NET.dirty=true;netRebuild();sendPresence(true);pub(true);refreshPanel(true)}
 function noLib(){netState='off';netMsg='errLib';refreshPanel(true)}
-function netHost(){
-  if(!window.Peer){noLib();return}
-  netLeave();const code=genCode();const peer=new Peer(HUBP+code,{debug:0});NET.peer=peer;NET.hub=true;NET.code=code;netState='connecting';refreshPanel(true);
-  peer.on('open',id=>{if(NET.peer!==peer)return;NET.myId=id;netReady()});
-  peer.on('connection',c=>{if(NET.peer!==peer)return;
-    if(NET.conns.size>=7){c.on('open',()=>{try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),400)});return}
-    NET.conns.set(c.peer,c);
-    c.on('data',d=>{if(NET.peer===peer&&d&&d.t==='p'&&okObj(d.p)&&JSON.stringify(d.p).length<6000)setOther(c.peer,d.p)});
-    c.on('close',()=>{NET.conns.delete(c.peer);NET.others.delete(c.peer)});c.on('error',()=>{});
-  });
-  peer.on('error',e=>{if(NET.peer!==peer)return;if(e&&e.type==='unavailable-id'){netHost();return}if(e&&e.type==='peer-unavailable')return;netFail(errKey(e))});
-  peer.on('disconnected',()=>{if(NET.peer===peer)try{peer.reconnect()}catch(e){}});
+function onMsg(gen){return(topic,payload)=>{if(gen!==NET.gen)return;const id=topic.slice(NET.base.length+2);if(!id||id===NET.myId||id.length>16)return;
+  if(!payload||payload.length>6000)return;let p;try{p=JSON.parse(typeof payload==='string'?payload:new TextDecoder().decode(payload))}catch(e){return}
+  if(!okObj(p))return;if(p.bye){NET.others.delete(id);return}
+  if(!NET.others.has(id)&&NET.others.size>=8)return;setOther(id,p)}}
+function connectBroker(code,asHost,onFailConnect){
+  if(!window.mqtt){noLib();return}
+  netLeave();const gen=NET.gen;NET.myId=rid();NET.code=code;NET.hub=asHost;NET.base='museumheist/v2/'+code+'/';netState='connecting';refreshPanel(true);
+  let cli;try{cli=mqtt.connect(BROKERS[brokerOf(code)],{clientId:'mh_'+NET.myId,keepalive:20,clean:true,reconnectPeriod:2000,connectTimeout:8000,
+    will:{topic:NET.base+'p/'+NET.myId,payload:'{"bye":1}',qos:0,retain:false}})}catch(e){netFail('errNet');return}
+  NET.cli=cli;let everConnected=false;
+  const failT=setTimeout(()=>{if(gen===NET.gen&&!everConnected){if(onFailConnect)onFailConnect();else netFail('errNet')}},9000);
+  cli.on('connect',()=>{if(gen!==NET.gen)return;everConnected=true;clearTimeout(failT);
+    cli.subscribe(NET.base+'p/+',{qos:0},err=>{if(gen!==NET.gen)return;if(err){netFail('errNet');return}
+      if(asHost){netReady();return}
+      if(NET.ready)return;
+      const t0=Date.now();const iv=setInterval(()=>{if(gen!==NET.gen){clearInterval(iv);return}
+        const hostHere=[...NET.others.values()].some(o=>o.p.j===1);
+        if(hostHere){clearInterval(iv);if(NET.others.size>7){netFail('errFull');return}netReady()}
+        else if(Date.now()-t0>10000){clearInterval(iv);netFail('errCode')}},200)})});
+  cli.on('message',onMsg(gen));
+  cli.on('error',()=>{});
+  cli.on('offline',()=>{if(gen===NET.gen&&everConnected){netState='connecting';refreshPanel(true)}});
+  cli.on('reconnect',()=>{});
+  cli.on('connect',()=>{if(gen===NET.gen&&NET.ready){netState='ok';pub(true);refreshPanel(true)}});
 }
+function netHost(){const code=genCode('E');connectBroker(code,true,()=>{connectBroker(genCode('H'),true,null)})}
 function netJoin(raw){
   const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){toast(t('typeCode'),'r');return}
-  if(!window.Peer){noLib();return}
-  netLeave();const peer=new Peer({debug:0});NET.peer=peer;NET.hub=false;NET.code=code;netState='connecting';refreshPanel(true);
-  peer.on('open',id=>{if(NET.peer!==peer)return;NET.myId=id;
-    const c=peer.connect(HUBP+code,{reliable:true,serialization:'json'});NET.hubConn=c;
-    const to=setTimeout(()=>{if(NET.peer===peer&&!c.open)netFail('errTimeout')},15000);
-    c.on('open',()=>{clearTimeout(to);if(NET.peer===peer)netReady()});
-    c.on('data',d=>{if(NET.peer!==peer||!d)return;if(d.t==='full'){netFail('errFull');return}
-      if(d.t==='s'&&okObj(d.all)){const seen=new Set();for(const k in d.all){if(k===NET.myId)continue;const p=d.all[k];if(okObj(p)){setOther(k,p);seen.add(k)}}for(const k of[...NET.others.keys()])if(!seen.has(k))NET.others.delete(k)}});
-    c.on('close',()=>{if(NET.peer===peer)netFail('errHostLeft')});c.on('error',()=>{});
-  });
-  peer.on('error',e=>{if(NET.peer===peer)netFail(errKey(e))});
+  connectBroker(code,false,null);
 }
 $('bHost').addEventListener('click',netHost);
 $('bJoin').addEventListener('click',()=>netJoin($('code').value));
@@ -1001,7 +1012,7 @@ $('code').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('code').va
 $('bLeave').addEventListener('click',()=>{if(phase==='play'&&R&&!R.solo)toLobby();netLeave();netState='idle';refreshPanel(true)});
 $('bCopy').addEventListener('click',()=>{const c=NET.code;if(!c)return;const link=/^https?:/.test(location.protocol)?location.origin+location.pathname+'?room='+c:c;
   const done=()=>toast(t('copied'),'t');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,()=>toast(link,'g'));else toast(link,'g')});
-addEventListener('pagehide',()=>{if(NET.peer)try{NET.peer.destroy()}catch(e){}});
+addEventListener('pagehide',()=>{if(NET.cli)netLeave()});
 
 /* ---------- language, preferences, welcome ---------- */
 function buildHow(){const ul=$('howList');ul.textContent='';for(const s of t('how')){const li=document.createElement('li');li.textContent=s;ul.append(li)}}
