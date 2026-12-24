@@ -173,8 +173,11 @@ details li{margin-bottom:4px}
 #joy.run::after{border-style:solid;border-color:var(--r)}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
 #bAct{position:fixed;right:20px;bottom:max(26px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;font-size:14px;padding:4px;line-height:1.15;z-index:6}
-#bRun{position:fixed;right:124px;bottom:max(32px,env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;background:#fff;font-size:14px;padding:0;z-index:6}
-#bRun.on{background:var(--r);color:#fff}
+#cam{position:fixed;right:24px;bottom:max(26px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(28,21,48,.55);z-index:6;touch-action:none}
+#camK{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;pointer-events:none}
+#cam.on #camK{background:var(--t);color:#fff}
+.touch #bAct{right:40px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 138px);width:88px;height:88px}
+@media(max-height:480px){.touch #bAct{right:164px;bottom:max(34px,env(safe-area-inset-bottom))}}
 .touch #prompt{bottom:136px}
 .touch #slots{bottom:auto;top:110px;left:12px;transform:none;flex-direction:column}
 .touch #slots .slot{width:46px;height:46px}
@@ -190,7 +193,7 @@ details li{margin-bottom:4px}
 <div id="center" hidden><div class="card"><div class="h" id="cBig"></div><p id="cSmall"></p><p id="cRules"></p><div class="h" id="cNum"></div></div></div>
 <div id="hint" hidden data-t="hint"></div>
 <div id="joy" hidden><div id="knob"></div></div>
-<button id="bRun" hidden data-t="run"></button>
+<div id="cam" hidden data-ta="camStick" role="img"><div id="camK"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></div></div>
 <button id="bAct" hidden>E</button>
 <div id="endCard" class="card" hidden><div class="h" id="eTitle"></div><p id="eWhy"></p><p id="eStats"></p><button id="bBack"></button></div>
 
@@ -222,8 +225,8 @@ ar:{t1:'سرقة',t2:'المتحف',tagline:'حرامية متنكرين في ز
  whoGuard:'مين الأمن؟',random:'عشوائي',gameSettings:'إعدادات اللعبة',sDur:'مدة الجولة',min:n=>`${ar(n)} دقايق`,sNeed:'لوح عشان الحرامية يكسبوا',auto:'تلقائي',sStrikes:'غلطات الأمن المسموحة',sSteal:'سرعة السرقة',fast:'سريعة',normal:'عادي',slow:'بطيئة',sCap:'سعة الشنطة',sNpc:'عدد الزوار',few:'قليل',many:'كتير',sJail:'فك السجن',on:'مسموح',off:'ممنوع',sTags:'أسامي الحرامية لبعض',show:'تظهر',hide:'تختفي',botDiff:'الأمن الآلي (لوحدك)',sBag:'شنطة الحرامي على ضهره',sGuardLook:'لبس الأمن',gl_vest:'سترة صفرا',gl_police:'بوليس أزرق',gl_suit:'بدلة سودا ونضارة',gl_red:'جاكيت أحمر',bagAll:'باينة للكل',bagT:'للحرامية بس',cfgNoteHost:'الإعدادات دي هتتطبق على الجولة الجاية في أوضتك.',cfgNoteSolo:'الإعدادات دي بتتطبق على الأوضة اللي هتعملها وعلى اللعب لوحدك.',sumMin:n=>`${ar(n)} دقايق`,sumNeed:'اللوح',sumMist:'الغلطات',waitP2:'زرار البدء هيشتغل لما صاحبك يدخل.',easy:'سهل',hard:'صعب',
  start:'ابدأ الجولة',solo:'جرّب لوحدك ضد أمن آلي',howTo:'ازاي تلعب',
  how:['واحد بيبقى الأمن، والباقي حرامية شكلهم زي زوار المتحف بالظبط.','الحرامية: اسرقوا اللوح اللي برواز دهبي (دوس E مطوّل) وودّوها للعربية في أي جراج.','الجري والسرقة بيبيّنوا عليكم. اتفرجوا على اللوح واقعدوا على الكنب زي الزوار.','اللي يتقبض عليه يتحبس في الاستقبال، وزميله يقدر يفتحله السجن.','الأمن: اقبض بـ E. لو غلطت في زوار أبرياء كتير الحرامية يكسبوا. بتكسب لو الوقت خلص أو كل الحرامية اتحبسوا.'],
- joyTip:'الموبايل: زق الجويستيك لحد الدايرة الحمرا عشان تجري، أو دوس زرار الجري وانت ماشي.',keys:'الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا',hint:'WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا',
- prefs:'الإعدادات',sens:'حساسية الكاميرا',gfx:'الجرافيكس',gfxH:'عالية (حواف كرتون)',gfxL:'خفيفة (أسرع)',close:'تمام',run:'جري',exit:'خروج',backLobby:'رجوع للوبي',back:'رجوع',
+ joyTip:'الموبايل: زق الجويستيك الشمال لحد الدايرة الحمرا عشان تجري، والجويستيك اليمين (العين) بيلف الكاميرا.',camStick:'جويستيك الكاميرا',keys:'الكمبيوتر: WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا · الأسهم ← → تلف الكاميرا',hint:'WASD مشي · Shift جري · E تفاعل · اسحب بالماوس للكاميرا',
+ prefs:'الإعدادات',sens:'حساسية الكاميرا',gfx:'الجرافيكس',gfxH:'عالية (حواف كرتون)',gfxL:'خفيفة (أسرع)',close:'تمام',exit:'خروج',backLobby:'رجوع للوبي',back:'رجوع',
  roleT:'انت حرامي',roleG:'انت الأمن',roleS:'بتتفرج',descT:'اندمج وسط الزوار. اسرق اللوح اللي بروازها دهبي ووديها للعربية في الجراج. متجريش قدام الأمن!',descTSolo:'اندمج وسط الزوار واسرق اللوح الدهبي. في أمن آلي بيلف — لو شافك بتجري أو بتسرق هيجري وراك.',descG:n=>`الحرامية شكلهم زي الزوار بالظبط. راقب مين بيجري أو بيلمس اللوح الدهبي واقبض عليه. ${ar(n)} غلطات وتخسر.`,descS:'الجولة دي شغالة — هتلعب في اللي بعدها.',rules:(a,b)=>`المطلوب: ${ar(a)} لوح · الوقت: ${ar(b)} دقايق`,go:'يلا!',
  paintings:(a,b)=>`اللوح: ${ar(a)} / ${ar(b)}`,mistakes:'غلطات الأمن ',
  p_deliver:'سلّم اللوح للعربية',p_free:'افتح السجن',p_full:'شنطتك مليانة — روح للعربية',p_steal:'اسرق اللوحة',p_stun:'استنى… الزائر لسه بيزعق',p_arrest:'اقبض عليه',p_stand:'قوم',p_unlook:'كفاية فرجة',p_sit:'اقعد على الكنبة',p_look:'اتفرج على اللوحة',p_jail:'انت محبوس — استنى حد يفتحلك',hold:'E مطوّل',
@@ -240,8 +243,8 @@ en:{t1:'Museum',t2:'Heist',tagline:'Thieves disguised as visitors… and one gua
  whoGuard:'Who is the guard?',random:'Random',gameSettings:'Game settings',sDur:'Round time',min:n=>`${n} min`,sNeed:'Paintings to win',auto:'Auto',sStrikes:'Guard mistakes allowed',sSteal:'Steal speed',fast:'Fast',normal:'Normal',slow:'Slow',sCap:'Bag size',sNpc:'Visitors',few:'Few',many:'Lots',sJail:'Jailbreaks',on:'On',off:'Off',sTags:'Thieves see teammate names',show:'Show',hide:'Hide',botDiff:'Bot guard (solo)',sBag:"Thief's bag on their back",sGuardLook:'Guard outfit',gl_vest:'Yellow vest',gl_police:'Blue police',gl_suit:'Black suit & shades',gl_red:'Red jacket',bagAll:'Visible to all',bagT:'Thieves only',cfgNoteHost:'These settings apply to the next round in your room.',cfgNoteSolo:'These settings apply to the room you create and to solo practice.',sumMin:n=>`${n} min`,sumNeed:'Paintings',sumMist:'Mistakes',waitP2:'The start button turns on when a friend joins.',easy:'Easy',hard:'Hard',
  start:'Start round',solo:'Practice solo vs. a bot guard',howTo:'How to play',
  how:['One player is the guard; everyone else is a thief who looks exactly like the museum visitors.','Thieves: steal the gold-framed paintings (hold E) and carry them to the van in either garage.','Running and stealing give you away. Look at paintings and sit on benches like a visitor.','Caught thieves go to jail in the lobby, and a teammate can break them out.','Guard: arrest with E. Too many innocent arrests and the thieves win. You win if time runs out or every thief is in jail.'],
- joyTip:'Phone: push the joystick out to the red ring to run, or tap the Run button while walking.',keys:'Computer: WASD move · Shift run · E interact · drag the mouse to look · ← → arrows turn the camera',hint:'WASD move · Shift run · E interact · drag to look',
- prefs:'Settings',sens:'Camera sensitivity',gfx:'Graphics',gfxH:'High (cartoon outlines)',gfxL:'Low (faster)',close:'Done',run:'Run',exit:'Exit',backLobby:'Back to lobby',back:'Back',
+ joyTip:'Phone: push the left stick out to the red ring to run. The right stick (the eye) turns the camera.',camStick:'Camera stick',keys:'Computer: WASD move · Shift run · E interact · drag the mouse to look · ← → arrows turn the camera',hint:'WASD move · Shift run · E interact · drag to look',
+ prefs:'Settings',sens:'Camera sensitivity',gfx:'Graphics',gfxH:'High (cartoon outlines)',gfxL:'Low (faster)',close:'Done',exit:'Exit',backLobby:'Back to lobby',back:'Back',
  roleT:"You're a thief",roleG:"You're the guard",roleS:'Spectating',descT:"Blend in with the visitors. Steal the gold-framed paintings and take them to the van in the garage. Don't run near the guard!",descTSolo:'Blend in and steal the gold paintings. A bot guard patrols — if it sees you running or stealing, it will chase you.',descG:n=>`Thieves look exactly like visitors. Watch who runs or touches the gold paintings, and arrest them. ${n} mistakes and you lose.`,descS:"A round is in progress — you'll play in the next one.",rules:(a,b)=>`Goal: ${a} paintings · Time: ${b} min`,go:'Go!',
  paintings:(a,b)=>`Paintings: ${a} / ${b}`,mistakes:'Guard mistakes ',
  p_deliver:'Load paintings into the van',p_free:'Open the jail',p_full:'Bag full — go to the van',p_steal:'Steal the painting',p_stun:'Wait… the visitor is still yelling',p_arrest:'Arrest',p_stand:'Stand up',p_unlook:'Stop looking',p_sit:'Sit on the bench',p_look:'Look at the painting',p_jail:"You're locked up — wait for a teammate",hold:'Hold E',
@@ -583,7 +586,7 @@ $('name').addEventListener('input',e=>{const v=cleanName(e.target.value);if(v.le
 const ring=new THREE.Mesh(new THREE.RingGeometry(0.6,0.82,32).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:'#ef4b5f',transparent:true,opacity:0.9}));ring.position.y=0.03;ring.visible=false;scene.add(ring);
 
 /* ---------- input ---------- */
-const keys={};let actHeld=false,actPressed=false,runKey=false,runTog=false;
+const keys={};let actHeld=false,actPressed=false,runKey=false;
 const inp={ix:0,iy:0,mag:0,run:false};
 const typing=e=>e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
 const modalOpen=()=>!$('welcome').hidden||!$('prefs').hidden||!$('cfgModal').hidden;
@@ -606,10 +609,17 @@ cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
 cv.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.004,2.5,9);e.preventDefault()},{passive:false});
 $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();actPressed=true;actHeld=true});
 for(const ev of['pointerup','pointercancel','pointerleave'])$('bAct').addEventListener(ev,()=>{actHeld=false});
-$('bRun').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();runTog=!runTog;$('bRun').classList.toggle('on',runTog)});
+const cam={id:null,x:0,y:0};
+function camMove(e){const r=$('cam').getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const l=Math.hypot(dx,dy),m=46;if(l>m){dx*=m/l;dy*=m/l}cam.x=dx/m;cam.y=dy/m;$('camK').style.transform=`translate(${dx}px,${dy}px)`}
+function camEnd(e){if(e&&e.pointerId!==cam.id)return;cam.id=null;cam.x=cam.y=0;$('camK').style.transform='';$('cam').classList.remove('on')}
+$('cam').addEventListener('pointerdown',e=>{e.preventDefault();if(cam.id!==null)return;cam.id=e.pointerId;$('cam').classList.add('on');try{$('cam').setPointerCapture(e.pointerId)}catch(_){}camMove(e)});
+$('cam').addEventListener('pointermove',e=>{if(e.pointerId===cam.id)camMove(e)});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])$('cam').addEventListener(ev,camEnd);
+const camCurve=v=>Math.abs(v)<0.12?0:v*(0.35+0.65*Math.abs(v));
 function readInput(dt){let ix=0,iy=0;if(keys.KeyW||keys.ArrowUp)iy+=1;if(keys.KeyS||keys.ArrowDown)iy-=1;if(keys.KeyD)ix+=1;if(keys.KeyA)ix-=1;
   if(keys.ArrowLeft)camYaw+=dt*2.2*prefs.sens;if(keys.ArrowRight)camYaw-=dt*2.2*prefs.sens;
-  if(joy.id!==null){ix+=joy.x;iy-=joy.y}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}inp.ix=ix;inp.iy=iy;inp.mag=Math.min(1,m);inp.run=runKey||runTog||joy.sprint}
+  if(cam.id!==null){camYaw-=camCurve(cam.x)*2.6*prefs.sens*dt;camPitch=clamp(camPitch+camCurve(cam.y)*1.3*prefs.sens*dt,0.08,1.0)}
+  if(joy.id!==null){ix+=joy.x;iy-=joy.y}const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}inp.ix=ix;inp.iy=iy;inp.mag=Math.min(1,m);inp.run=runKey||joy.sprint}
 
 /* ---------- game settings ---------- */
 const OPTS={dur:{k:'sDur',v:[180,240,300,420,600],l:v=>t('min',v/60),d:300},need:{k:'sNeed',v:[0,3,4,5,6,7,8],l:v=>v?num(v):t('auto'),d:0},st:{k:'sStrikes',v:[1,2,3,5],l:v=>num(v),d:3},
@@ -722,7 +732,7 @@ function ui(){
   const play=phase==='play',wel=!$('welcome').hidden;
   $('panel').hidden=phase!=='lobby'||wel;$('hud').hidden=!play;$('endCard').hidden=phase!=='end';
   $('slots').hidden=!(play&&myRole==='thief');$('bExit').hidden=!(play&&R&&R.solo);
-  $('bAct').hidden=$('bRun').hidden=!isTouch||phase==='end'||wel;$('hint').hidden=isTouch||phase==='end'||wel;
+  $('bAct').hidden=$('cam').hidden=!isTouch||phase==='end'||wel;if($('cam').hidden)camEnd();$('hint').hidden=isTouch||phase==='end'||wel;
   const hr=$('hRole');hr.className='pill '+(myRole==='thief'?'t':myRole==='guard'?'g':'');hr.textContent=t(myRole==='thief'?'roleT':myRole==='guard'?'roleG':'roleS');
   slotKey='-';refreshPanel(true);
 }
